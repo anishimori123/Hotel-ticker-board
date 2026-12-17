@@ -249,6 +249,29 @@ hourly and works through the `jobs` queue. With an empty queue it stops at
 once. The weekly check becomes a job that a small cloud task adds to the queue
 on Tuesdays, so even a week with the PC off is caught up on the next open.
 
+## 6a. Which browser the collector uses (test in step 3)
+
+Two choices, both on Atsu's PC:
+
+| | Built-in browser of the Claude desktop app (today) | Atsu's own Chrome, through the Claude in Chrome extension |
+|---|---|---|
+| Cost | Free with the plan | Free with any paid Claude plan ([Claude in Chrome](https://claude.com/changelog/claude-in-chrome-generally-available)). Needs the extension installed in Chrome. |
+| Sign-in | Its own separate profile | Atsu's real Chrome, where they may be signed in to Hilton and Marriott. Prices may then show member rates. Claude must still only read, and never open account pages. |
+| Seen so far | Hilton.com refused pages (403) on Dec 17 after about 40 pages that day | Not tried. Hilton's service desk once told Atsu Chrome works better than Edge. |
+
+Honest note: the Dec 17 block most likely came from how many pages we loaded
+that day, not from which browser. Changing browsers is **not** a way around a
+block, and nobody retries Hilton through another browser on a day it asks us
+to back off.
+
+The fair test, on a normal day with the budget unused:
+
+1. Day 1: built-in browser, the same 5 Hilton hotels, one stay, 45 seconds apart.
+2. Day 2: Chrome with the extension, the same 5 hotels and stay, same pace.
+3. Compare: pages that loaded fully, seconds until the room list showed, any
+   error page, and whether every room type and points price was readable.
+4. Keep the better one as the collector's browser. Write the result here.
+
 ## 7. Data sources and APIs (checked 2026-12-17)
 
 **Hilton and Marriott have no price API for individuals.** Their APIs are for
