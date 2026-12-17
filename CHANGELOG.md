@@ -4,25 +4,17 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
-## v0.9.3 · 2026-12-17 · about 25 min
-- Phase A of the migration done: new tabs `quotes` (43 rows, all history) and `hotel_master` (18 hotels) in the Hotel tracker sheet. Old tabs untouched.
-- `docs/COLLECTOR-SPEC.md`: exactly how a price check saves one row per room type, with the new rules.
-- Migration script writes whole numbers without ".0".
-**Why:** the data foundation from the design, and room types for the expand function Atsu asked for.
-
-## v0.9.2 · 2026-12-17 · about 30 min
-- Incident review of Hilton.com refusing our pages today, including what Hilton's and Marriott's site rules say about automated checks. New rules in the design: never signed in, stop for the day on the first refusal, log every refusal, no probing. **Why:** Atsu asked to understand Hilton's behavior and learn the lesson.
-
-## v0.9.1 · 2026-12-17 · about 10 min
-- Design: on demand checks start with no hotels picked (Atsu usually picks 2 to 5), full sweeps are for the weekly check only, and small jobs go first. Added what Hilton and Marriott room pages really show. Added a daily page budget per site (20 Hilton, 30 Marriott) and "stop until tomorrow" after two blocks; the weekly sweep is spread over two days. Added a fair test of the built-in browser against Chrome with Claude in Chrome (section 6a). **Why:** Atsu's note about delays, and Hilton.com refusing pages on Dec 17 even at a slow pace.
-
 ## v0.9.0 · 2026-12-17 · about 60 min
-**Added**
-- `docs/DESIGN.md`: the price plant design. Parts (collector, normalizer, hotel master list, append only history, request queue, one board, monitor), the standard quote record, room types with Atsu's preferred room rule (suite with a living room first, then the next biggest room), every room type saved, an expand/collapse design for room types on the board, the rules, a check of APIs and paid backups, and what the Claude desktop app can do for missed checks.
-- `docs/MIGRATION-v1.md`: a 3 phase plan to move the sheet to clean tables without losing history, with how to undo each phase.
-- `tools/migrate_v1.py` and `tests/test_migrate_v1.py` (9 tests): turn old rows into clean quotes.
-**Changed:** nothing on the board. New board features are paused until the data foundation is done.
-**Why:** Atsu asked to plan the system like professional engineers, like a real ticker plant, and asked for points per room type with the bigger room as default.
+- The board now reads the new `quotes` and `hotel_master` tabs. The old `Hotel prices` tab is still read as a safety net: any newer row there that isn't in `quotes` yet is shown too, and duplicates are skipped.
+- New YOUR ROOM column next to the cheapest room, showing cash, points, ¢/pt and the room name and size.
+- ▸ / ▾ on each hotel expands one line per room type, biggest first: type (SUITE / LARGER / STD), size, cash, points, ¢/pt and the change since the last check of that same room. Your room is highlighted. The open rows are remembered.
+- Statuses: SITE PAUSED (the site asked us to stop for today), ERROR and NOT CHECKED. A Google Hotels cash price is used only when the hotel site gave no cash, and it is tagged "via Google".
+- Tick boxes in the SYM column: tick up to 5 hotels, then Refresh opens with them already ticked. The Refresh box allows at most 5, and its estimate now uses about 9 minutes between pages (Marriott needs 2 pages). It warns when Hilton or Marriott asked us to stop for today, and it says plainly that Send only saves the request.
+- Board requests marked "cancelled" show in grey and are left out of the ETA.
+- Hotels list: new "Your room" box per hotel (writes hotel_master column H). Tracking on/off and new hotels are written to both hotel_master and the old Hotels tab.
+- The latest-check filter now compares days, because new checks have times.
+- To make room, HIGH, LOW, %CHG and PTS CHG are hidden by default. Turn them back on with Columns.
+**Why:** Atsu asked to expand each hotel by room type and to tick hotels in the table for Refresh. Checks are now slow, on request only and limited to 5 hotels.
 
 ## v0.8.3 · 2026-12-17 · about 5 min
 - Every SYM cell now has a 📍 next to the ↗. It opens the hotel in Google Maps, searching by name, area and country. The right-click menu has "MAP Open in Google Maps ↗" too. It's free and needs no key.
@@ -98,4 +90,4 @@ Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save 
 
 The GitHub repo uses the same `index.html` as the main board, plus a small view-only patch: when the page opens outside claude.ai it reads `data/board.json` instead of the Google Sheet and hides Refresh, Stop tracking, the refresh queue and the add-hotel form.
 
-- 2026-12-17 · about 45 min total: put the board on GitHub, turned on GitHub Pages, added `data/board.json` and the view-only mode, added a daily copy job (11:47 PM Pacific). Synced with main board v0.3.0, v0.4.0, v0.8.0 and v0.8.3 (includes the 📍 Google Maps link).
+- 2026-12-17 · about 45 min total: put the board on GitHub, turned on GitHub Pages, added `data/board.json` and the view-only mode, added a daily copy job (11:47 PM Pacific). Synced with main board up to v0.9.0.
