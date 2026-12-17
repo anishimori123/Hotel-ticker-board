@@ -1,60 +1,65 @@
 # Changelog
 
-## v0.4.0 — 2026-12-17, about 5 minutes (GitHub copy)
+Each entry: version, date (Pacific time), time spent, what changed, why.
 
-**What changed**
-- Brought in the main board's v0.4.0: adjustable columns (Columns button: show, hide, reorder and resize). Your layout is saved in your browser.
-- View-only mode for GitHub Pages kept as before.
+Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
-**Why**
-- Keep the GitHub board the same as the main board.
+## v0.8.0 · 2026-12-17 · about 35 min
+**Changed**
+- Click a day on the mini calendar to show prices for a stay starting that day. The Nights box sets how many nights (1 = Sat Jan 16 to Sun Jan 17). The bar says how many hotels have that exact stay saved, which other stay lengths are saved, and has a "Check this stay now" button. Back, ✕, Esc or Backspace returns to the full list.
+- Hotels without that exact stay show "NO 1N QUOTE (2N saved)". Clicking one opens Refresh with the right dates.
+- The STAY column always shows the nights (1N, 2N) and a cyan "1/4" tag when a hotel has several saved stays. Hover over the tag for an explanation.
+- "Whole stay" now multiplies each row by its own number of nights. Before, it used the Nights box, so a 2-night row could be shown as a 1-night total.
+- Marriott ¢/pt now leaves out the daily resort fee, because Marriott charges that fee on points stays too. (Vespera Jan 23: 0.42 became 0.36.)
+- Cash and points sit side by side (CASH $, then POINTS in blue, then ¢/PT). Saved column orders were reset once so the new layout shows.
+- New "HH · BONVOY" balance button at the top. Type your Hilton and Marriott point balances. They are saved only in this browser, not in the sheet and not on GitHub. Hovering a points price says whether your balance covers it.
+- The detail history shows nights per row. The Refresh message no longer claims a check has started.
+**Why:** Atsu asked for the Jan 16–17 weekend, side-by-side cash and points, and their balances. The review found the whole-stay and resort-fee mistakes.
 
-## v0.3.0 — 2026-12-17, about 10 minutes (GitHub copy)
+## v0.7.3 · 2026-12-17 · about 10 min
+- The calendar highlight now follows the Nights box. The footer shows "(checked xN)" in red when a row was checked for a different number of nights. **Why:** Atsu asked whether the calendar and Nights were in sync.
 
-**What changed**
-- Brought in the main board's v0.3.0: trading-terminal look, column header that stays at the top when you scroll, Marriott support (Marriott links and its own cents-per-point colors), right-click function menu, row flashes.
-- Kept the view-only mode for GitHub Pages: Refresh, Stop tracking, the refresh queue and the add-hotel form are hidden there.
-- `data/board.json` now includes the new Marriott hotel (Vespera Resort on Pismo Beach).
+## v0.7.2 · 2026-12-17 · about 10 min
+- Added a ✕ on the view tag and made Backspace and Esc return to the full list. **Why:** a quick way back from Compare.
 
-- Added a daily scheduled task (11:47 PM Pacific) that copies the sheet into `data/board.json`, so prices from any Refresh reach the GitHub board within a day.
+## v0.7.1 · 2026-12-17 · about 10 min
+- Added a "← Back to full list" button after Compare, Region only or Brand only. **Why:** there was no way back.
 
-**Why**
-- Atsu wanted the GitHub board to match the main board, with a fixed header and a Bloomberg-style feel.
+## v0.7.0 · 2026-12-17 · about 25 min
+- Hover pop-ups explain every color and every column header. **Why:** Atsu asked what the colors and columns mean.
 
-## v0.2.0 — 2026-12-17, about 20 minutes
+## v0.6.2 · 2026-12-17 · about 15 min
+- The calendar sits beside the top bars, with no empty space. **Why:** it took too much room.
 
-**What changed**
-- The board now works without Claude. When it opens outside claude.ai (like the GitHub Pages link), it reads `data/board.json` instead of the Google Sheet.
-- Added `data/board.json`: a copy of the sheet's prices and hotel list.
-- Outside Claude the board is view only: the Refresh button and the "add hotel" form are hidden.
-- README: updated links table, added where the saved copy lives.
+## v0.6.1 · 2026-12-17 · about 15 min
+- The Refresh box shows check-in, check-out and a mini calendar. **Why:** asked by Atsu.
 
-**Why**
-- Atsu wanted to open the board without needing Claude. Claude keeps collecting prices for now and updates the data file after each check.
+## v0.6.0 · 2026-12-17 · about 20 min
+- Mini month calendar that highlights the stay of the row you point at. **Why:** asked by Atsu.
 
-## v0.1.1 — 2026-12-17, about 10 minutes
+## v0.5.0 · 2026-12-17 · about 20 min
+- Sort and filter from each column header. **Why:** asked by Atsu.
 
-**What changed**
-- Put the board's code in the GitHub repo `anishimori123/Hotel-ticker-board`.
-- Turned on GitHub Pages so the page has a free web link.
-- README: added a Links table saying what works on each link, and a screenshot.
+## v0.4.1 · 2026-12-17 · about 10 min
+- Region drop-down in the table's region bar, including ALL REGIONS. **Why:** asked by Atsu.
 
-**Why**
-- Atsu wanted the project saved on GitHub with a link to open it.
-- Honest note: the GitHub Pages copy cannot read the private Google Sheet or start Claude, so the claude.ai link stays the real board.
+## v0.4.0 · 2026-12-17 · about 25 min
+- Drag columns to move or resize them, plus a Columns dialog to hide or reorder them. **Why:** asked by Atsu.
 
-## v0.1.0 — 2026-12-17, about 30 minutes
+## v0.3.0 · 2026-12-17 · about 40 min
+- Terminal look, right-click menu, a header that stays fixed while scrolling, and Marriott support. **Why:** asked by Atsu.
 
-**What changed**
-- New Hotel ticker board: region tabs (All, US West, Hawaii, Japan) with area chips (California, Las Vegas, Arizona, Oahu, Tokyo…), scrolling ticker tape, green/red change arrows vs the last check, cash, points, cents per point, sparkline trend per row.
-- Click a row: history chart and every saved check for that hotel.
-- ↗ button on every hotel opens its Hilton.com room page for that date and nights.
-- Nights box and "Whole stay" view with 5th night free on points.
-- Brands panel: average price, cents per point and move per brand.
-- Refresh button: saves a request in the sheet and starts Claude to check Hilton.com.
-- Hotels list: turn hotels on or off and add new ones from the board.
-- Google Sheet: added `Hotels` and `Board requests` tabs, and `Nights` and `Currency` columns on `Hotel prices`.
-- Starter hotels added for Las Vegas, Arizona, Hawaii and Japan.
+## v0.2.0 · 2026-12-17 · about 20 min
+- A quick ↗ link for each hotel. **Why:** asked by Atsu.
 
-**Why**
-- Atsu wanted a Bloomberg-like way to see hotel price moves by region, with points value, and keep the history for trends.
+## v0.1.1 · 2026-12-17 · about 10 min
+- A message appears when a refresh has waited over 20 minutes. **Why:** the board stayed on "Checking…".
+
+## v0.1.0 · 2026-12-17 · about 60 min
+- First board: regions, cash, points, ¢/pt, green and red moves, history in the Hotel tracker sheet, Refresh, and per-night or whole-stay views.
+
+## GitHub copy notes (anishimori123/Hotel-ticker-board)
+
+The GitHub repo uses the same `index.html` as the main board, plus a small view-only patch: when the page opens outside claude.ai it reads `data/board.json` instead of the Google Sheet and hides Refresh, Stop tracking, the refresh queue and the add-hotel form.
+
+- 2026-12-17 · about 45 min total: put the board on GitHub, turned on GitHub Pages, added `data/board.json` and the view-only mode, added a daily copy job (11:47 PM Pacific). Synced with main board v0.3.0, v0.4.0 and v0.8.0.
