@@ -138,6 +138,22 @@ show those types of room"):
   with points, cash, cents per point and size. Atsu's room is highlighted.
 - Expanded rows are remembered in the browser, like the column layout.
 
+**What the pages show** (seen by the price check on Dec 17):
+
+- Hilton.com, room page with points on: after 6 to 8 seconds the page says
+  "N rooms found" and lists every room type, suites included, each with "Pay
+  with Points: X for first night", "Flexible Rate $Y" and "More Rates From $Z".
+  No click needed. Points are for the first night only; cash is the average per
+  night. HGV resorts show no points. Japan hotels show yen.
+- Marriott.com: the room list shows "Rates from X Points / Stay" for each room
+  type, and cash with the resort fee included. The flexible rate for a room
+  needs a "View Rates" click on the same page, so for Marriott we save the
+  lowest cash per room type and leave flexible blank unless it is shown.
+- Room size: not in the list text. It is in each room's details, if shown. The
+  collector reads it when it is on the page and leaves `room_sqft` blank
+  otherwise, and the preferred room rule then falls back to the name order in
+  step 3 above.
+
 **Cost in page loads: none extra.** On Hilton.com the room page we already open
 (with "use points" on) lists every room type with its points and cash price.
 On Marriott.com the two pages we already open (points, then cash) also list
@@ -187,6 +203,18 @@ pending ─► cancelled           (Atsu pressed Cancel)
 The collector takes the oldest `pending` job, sets it to `running`, and updates
 `done` and `eta` after every hotel (ETA = hotels left × average seconds per
 hotel so far). A job left `running` for more than 2 hours is shown as stuck.
+
+Job size (Atsu, Dec 17: "it probably best to just choose 2~5 hotel instead of
+everything then to avoid the delay"):
+
+- **On demand** (the board's Refresh box): starts with **no hotels picked**, not
+  "All". Atsu ticks 2 to 5 hotels. At about 1 minute per hotel at the polite
+  pace, that is done in 2 to 6 minutes. Picking more than 5 shows the ETA and a
+  note that the full sweep is the weekly check's job.
+- **Full sweep** (every tracked hotel): only the scheduled weekly check, and
+  catch-up runs after the PC was off.
+- Small on demand jobs go ahead of a waiting full sweep, so a quick check never
+  waits an hour behind it.
 
 ## 6. Running checks when the Claude app opens
 

@@ -4,6 +4,9 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.9.1 · 2026-12-17 · about 10 min
+- Design: on demand checks start with no hotels picked (Atsu usually picks 2 to 5), full sweeps are for the weekly check only, and small jobs go first. Added what Hilton and Marriott room pages really show. **Why:** Atsu's note about delays, and what the price check saw today.
+
 ## v0.9.0 · 2026-12-17 · about 60 min
 **Added**
 - `docs/DESIGN.md`: the price plant design. Parts (collector, normalizer, hotel master list, append only history, request queue, one board, monitor), the standard quote record, room types with Atsu's preferred room rule (suite with a living room first, then the next biggest room), every room type saved, an expand/collapse design for room types on the board, the rules, a check of APIs and paid backups, and what the Claude desktop app can do for missed checks.
