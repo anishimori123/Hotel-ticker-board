@@ -20,7 +20,7 @@ from datetime import date, timedelta
 
 QUOTE_COLUMNS = [
     "quote_id", "observed_at", "source", "hotel_id", "check_in", "nights",
-    "check_out", "adults", "room_class", "room_name", "is_cheapest",
+    "check_out", "adults", "room_class", "room_name", "room_sqft", "is_cheapest",
     "is_preferred", "status", "points_per_night", "cash_flex_per_night",
     "cash_low_per_night", "currency", "fee_per_night", "cash_includes_fee",
     "notes", "run_id", "collector", "legacy_row",
@@ -129,6 +129,7 @@ def migrate_prices(price_rows, hotels_by_name, first_sheet_row=5):
             # Old rows kept only the lowest price of any room, so the class is unknown.
             "room_class": "any",
             "room_name": "",
+            "room_sqft": None,
             "is_cheapest": "Yes",
             "is_preferred": "",
             "status": status_of(cell(r, 8), points, flex, low, notes),

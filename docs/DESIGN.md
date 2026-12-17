@@ -73,8 +73,9 @@ room class, and Atsu's preferred room (section 3a). Columns:
 | `nights` | `2` | Length of the stay. |
 | `check_out` | `2027-01-25` | `check_in` + `nights`. Stored so nobody has to work it out. |
 | `adults` | `2` | Guests searched for. |
-| `room_class` | `larger` | `standard`, `larger` (bigger room or better view), `suite`, or `any` for old rows that kept only the lowest price of any room. |
+| `room_class` | `suite` | `suite` (separate living room), `larger` (junior or studio suite, or a bigger room), `standard`, or `any` for old rows that kept only the lowest price of any room. |
 | `room_name` | `King Suite Ocean View` | The room name exactly as the site shows it. Blank for old rows. |
+| `room_sqft` | `650` | Room size in square feet, if the site shows it (square meters are converted). Blank if not shown. |
 | `is_cheapest` | `Yes` | `Yes` on the cheapest room of this look-up, so "lowest price" charts stay simple. |
 | `is_preferred` | `Yes` | `Yes` when this room matches the hotel's `preferred_room` setting. |
 | `status` | `ok` | One of `ok`, `ok_cash_only`, `ok_points_only`, `sold_out`, `not_checked`, `blocked`, `error`. |
@@ -91,15 +92,44 @@ room class, and Atsu's preferred room (section 3a). Columns:
 
 ### 3a. Room types
 
-Atsu usually wants the bigger room, so room type is part of every quote from
-the start, not added later.
+Atsu's default room (their words, Dec 17): **"A suite, with a separate living
+room as priority. Then the next big room."** So room type is part of every
+quote from the start, not added later.
+
+How each room on the page is sorted into a class:
+
+| Class | Rule | Examples |
+|---|---|---|
+| `suite` | The name says suite **and** the description says separate living room, parlor or 1 bedroom (or more). | "1 King Bed 1 Bedroom Suite", "Two Room Suite" |
+| `larger` | Any other suite (junior, studio, mini), or a room bigger than the hotel's standard room. | "Junior Suite", "Studio Suite", "2 Queen Beds Deluxe" |
+| `standard` | Everything else. | "1 King Bed", "2 Queen Beds" |
+
+Atsu's preferred room, the rule in plain words:
+
+1. Pick the cheapest **suite** with a separate living room.
+2. If none is offered for that stay, pick the **next biggest room**: the room
+   with the most square feet shown on the page.
+3. If the page shows no sizes, use this order instead: junior or studio suite,
+   then a room called deluxe, premium or larger, then a room with two beds,
+   then the standard room.
+4. Ocean view, high floor or club access do **not** count as bigger. If two
+   rooms are the same size, the cheaper one wins.
+
+This rule is the default for every hotel (`preferred_room` left blank). Atsu
+can override one hotel by typing words from a room name, such as `Ocean View
+Suite`, in that hotel's `preferred_room`.
+
+The board shows two prices per hotel: the **cheapest standard room** (as today,
+so history stays comparable) and **Atsu's room** next to it, with its name.
+Note: at all-suite hotels such as Zachari Dunes, the cheapest room already is a
+1 bedroom suite, so both prices are the same.
 
 What a look-up saves, at most 4 rows:
 
-1. The cheapest room (`is_cheapest = Yes`). This keeps the history comparable with the old rows.
-2. The cheapest `larger` room (more space, or a better view or floor).
-3. The cheapest `suite`.
-4. The room that matches the hotel's `preferred_room`, if it is not already one of the above.
+1. The cheapest room (`is_cheapest = Yes`).
+2. The cheapest `suite`.
+3. The cheapest `larger` room.
+4. The preferred room (`is_preferred = Yes`), if it is not already one of the above.
 
 **Cost in page loads: none extra.** On Hilton.com the room page we already open
 (with "use points" on) lists every room type with its points and cash price.
@@ -130,7 +160,7 @@ Tab `hotels`, one row per hotel:
 | `property_code` | `LAQCAES` | Hilton's 7 letter `ctyhocn` or Marriott's 5 letter code. |
 | `name` | `Embassy Suites La Quinta` | Name shown on the board. Can change. |
 | `region`, `area`, `brand` | `US West`, `California`, `Embassy Suites` | For grouping. |
-| `preferred_room` | `larger` or `King Suite` | Atsu's default room for this hotel: a class (`standard`, `larger`, `suite`) or words from a room name. Blank means `larger`, waiting for Atsu to confirm what "bigger room" means. The board shows this room first. |
+| `preferred_room` | blank, or `Ocean View Suite` | Blank = Atsu's default rule (suite with a living room, else the next biggest room, section 3a). Words from a room name override it for this hotel. |
 | `track` | `Yes` | Whether checks include it. Hotels are switched off, never deleted, so old quotes still have a home. |
 | `added_on`, `notes` | | |
 | `legacy_name` | | The exact name used in the old tab, so old rows can be matched. |
@@ -208,7 +238,7 @@ can still show cash prices on a day Hilton.com blocks us.
 
 Google Sheets is the tick store for now. It is free, Atsu can look at it, and the
 board already reads it. It is fine up to roughly 400,000 rows (a Google Sheet
-holds 10 million cells; `quotes` has 23 columns). At 18 hotels, 2 stays and up to 4 rooms a
+holds 10 million cells; `quotes` has 24 columns). At 18 hotels, 2 stays and up to 4 rooms a
 week, that is years away. When it gets big, the same `quotes` schema moves to a
 real database (for example SQLite in the repo, or Supabase's free plan) with no
 change to what a quote means.
