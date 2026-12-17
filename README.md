@@ -16,6 +16,7 @@ The system is planned like a stock market "ticker plant": collectors read prices
 
 - [docs/DESIGN.md](docs/DESIGN.md): the parts, the quote format (with room types), the rules (read only, polite pace), data sources and APIs, and what is possible for running missed checks when the Claude app opens.
 - [docs/MIGRATION-v1.md](docs/MIGRATION-v1.md): how the Google Sheet moves to the clean `quotes` and `hotel_master` tabs without losing history.
+- [docs/incidents/2026-12-17-hilton-refusals.md](docs/incidents/2026-12-17-hilton-refusals.md): what happened when Hilton.com refused our pages, what the sites' rules say, and the rules we follow now.
 - `tools/migrate_v1.py` turns old rows into quotes. Test it with `python -m unittest discover -s tests` (success looks like `OK`).
 
 ## How it works today

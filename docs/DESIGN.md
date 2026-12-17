@@ -30,7 +30,9 @@ Rules that every part must follow:
 | **Read only.** Never book, hold, change or cancel anything. Never press Book, Reserve or Continue. Never type a password or card number. | Atsu's rule. |
 | **Polite pace.** One page at a time, in one tab, about 30 to 45 seconds apart. | Hilton.com showed error pages on Dec 17 when pages loaded quickly. |
 | **Stop on a block.** If a site shows an error, "access denied" or a robot check, stop that site, wait about 10 minutes, try one page, and stop for the day if it fails again. Never solve or get around a robot check. | Respect the site's limits. Working around them could get Atsu's account in trouble. |
-| **Daily page budget per site.** At most **20 Hilton.com** and **30 Marriott.com** page loads per day (a starting guess, tuned from the `quotes` log). When a site blocks us twice in a day, stop that site **until tomorrow** and mark the rest of the job `paused`. It resumes by itself the next day. | On Dec 17 Hilton.com kept refusing pages (403) even at a slow pace, after about two full sweeps (40 or more pages) that day. A pause between pages is not enough; the total per day matters too. |
+| **Daily page budget per site.** At most **20 Hilton.com** and **30 Marriott.com** page loads per day (a starting guess, tuned from the `quotes` log). On the **first** refusal from a site (403, 429, an error page or a robot check), stop that site **until tomorrow** and mark the rest of the job `paused`. It resumes by itself the next day. | On Dec 17 Hilton.com kept refusing pages (403) even at a slow pace, after about two full sweeps (40 or more pages) that day. A pause between pages is not enough; the total per day matters too. |
+| **Never signed in.** Collectors never run while signed in to Hilton Honors or Marriott Bonvoy. | Keeps Atsu's points accounts apart from automated checks. See [the Dec 17 incident review](incidents/2026-12-17-hilton-refusals.md). |
+| **Log every refusal.** A refused page becomes a quote row with `status = blocked` and the error code in `notes`. No one probes for limits on purpose. | Real limits are learned from normal use over time. |
 | **History is never overwritten.** A correction is a new row, not an edit. | The history is the whole point. |
 | **Private stays private.** Point balances stay in Atsu's browser only. Nothing private goes in the public repo. | The repo and the GitHub board are public. |
 | **Free first.** Anything that costs money is marked clearly and is optional. | Atsu's rule. |
@@ -256,7 +258,7 @@ Two choices, both on Atsu's PC:
 | | Built-in browser of the Claude desktop app (today) | Atsu's own Chrome, through the Claude in Chrome extension |
 |---|---|---|
 | Cost | Free with the plan | Free with any paid Claude plan ([Claude in Chrome](https://claude.com/changelog/claude-in-chrome-generally-available)). Needs the extension installed in Chrome. |
-| Sign-in | Its own separate profile | Atsu's real Chrome, where they may be signed in to Hilton and Marriott. Prices may then show member rates. Claude must still only read, and never open account pages. |
+| Sign-in | Its own separate profile, signed out | Atsu's real Chrome, where they are probably signed in to Hilton and Marriott. The "never signed in" rule means this needs a separate Chrome profile that is signed out. |
 | Seen so far | Hilton.com refused pages (403) on Dec 17 after about 40 pages that day | Not tried. Hilton's service desk once told Atsu Chrome works better than Edge. |
 
 Honest note: the Dec 17 block most likely came from how many pages we loaded
