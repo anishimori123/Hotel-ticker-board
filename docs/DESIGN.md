@@ -124,26 +124,30 @@ so history stays comparable) and **Atsu's room** next to it, with its name.
 Note: at all-suite hotels such as Zachari Dunes, the cheapest room already is a
 1 bedroom suite, so both prices are the same.
 
-What a look-up saves, at most 4 rows:
+What a look-up saves: **one row per room type the page lists**, each with its
+cheapest points price and cash prices. One row is marked `is_cheapest`, one is
+marked `is_preferred`. (An earlier draft saved only 4 rooms. Atsu then asked to
+expand each hotel to see its room types, so every room type is kept.)
 
-1. The cheapest room (`is_cheapest = Yes`).
-2. The cheapest `suite`.
-3. The cheapest `larger` room.
-4. The preferred room (`is_preferred = Yes`), if it is not already one of the above.
+On the board (Atsu's words, Dec 17: "each hotel can have a expand/collapse to
+show those types of room"):
+
+- **Collapsed** (default): one row per hotel, as today, showing the cheapest
+  standard room and Atsu's room side by side.
+- **Expanded** (click ▸ on the row): one line per room type, biggest first,
+  with points, cash, cents per point and size. Atsu's room is highlighted.
+- Expanded rows are remembered in the browser, like the column layout.
 
 **Cost in page loads: none extra.** On Hilton.com the room page we already open
 (with "use points" on) lists every room type with its points and cash price.
 On Marriott.com the two pages we already open (points, then cash) also list
 every room type. So the pace rule is not affected. The only costs are a little
-more reading time per page and more rows in the sheet: about 4 times as many,
-roughly 300 rows a week for 18 hotels and 2 stays, which a Google Sheet holds
-for years. Not tested yet: whether every Hilton room type shows a points price
+more reading time per page and more rows in the sheet: about 10 to 20 times as many,
+roughly 1,000 to 2,000 rows a week for 18 hotels and 2 stays, because big
+resorts list 15 to 30 room types. See section 8 for what that means for the
+sheet. Not tested yet: whether every Hilton room type shows a points price
 on that page or needs a "more rooms" click. If it needs a click, that is a click
 on the same page, not a new page load.
-
-Why not save every room on the page? Big resorts list 15 to 30 room types.
-Saving all of them makes the sheet 10 to 20 times bigger and the board harder to
-read, for rooms Atsu would not book. The 4 rows above cover what matters.
 
 What is **not** stored: cents per point, price change arrows, averages. Those are
 worked out by the board from the stored numbers, so a formula fix never needs a
@@ -238,8 +242,11 @@ can still show cash prices on a day Hilton.com blocks us.
 
 Google Sheets is the tick store for now. It is free, Atsu can look at it, and the
 board already reads it. It is fine up to roughly 400,000 rows (a Google Sheet
-holds 10 million cells; `quotes` has 24 columns). At 18 hotels, 2 stays and up to 4 rooms a
-week, that is years away. When it gets big, the same `quotes` schema moves to a
+holds 10 million cells; `quotes` has 24 columns). Saving every room type means
+about 50,000 to 100,000 rows a year, so the sheet lasts about 4 to 8 years, and
+the board gets slower to load well before that (it reads the whole tab). Plan:
+move to a real database once `quotes` passes about 50,000 rows, or sooner if
+the board feels slow. When it gets big, the same `quotes` schema moves to a
 real database (for example SQLite in the repo, or Supabase's free plan) with no
 change to what a quote means.
 

@@ -6,7 +6,7 @@ Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save 
 
 ## v0.9.0 · 2026-12-17 · about 60 min
 **Added**
-- `docs/DESIGN.md`: the price plant design. Parts (collector, normalizer, hotel master list, append only history, request queue, one board, monitor), the standard quote record, room types with Atsu's preferred room rule (suite with a living room first, then the next biggest room), the rules, a check of APIs and paid backups, and what the Claude desktop app can do for missed checks.
+- `docs/DESIGN.md`: the price plant design. Parts (collector, normalizer, hotel master list, append only history, request queue, one board, monitor), the standard quote record, room types with Atsu's preferred room rule (suite with a living room first, then the next biggest room), every room type saved, an expand/collapse design for room types on the board, the rules, a check of APIs and paid backups, and what the Claude desktop app can do for missed checks.
 - `docs/MIGRATION-v1.md`: a 3 phase plan to move the sheet to clean tables without losing history, with how to undo each phase.
 - `tools/migrate_v1.py` and `tests/test_migrate_v1.py` (9 tests): turn old rows into clean quotes.
 **Changed:** nothing on the board. New board features are paused until the data foundation is done.
