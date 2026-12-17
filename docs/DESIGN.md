@@ -37,6 +37,17 @@ Rules that every part must follow:
 | **Private stays private.** Point balances stay in Atsu's browser only. Nothing private goes in the public repo. | The repo and the GitHub board are public. |
 | **Free first.** Anything that costs money is marked clearly and is optional. | Atsu's rule. |
 
+## 1a. Operating model (Atsu's choice, Dec 17)
+
+| What | When | Source | Pages |
+|---|---|---|---|
+| Weekly slow check | Tuesdays 6:47 PM Pacific, about 3 hours | Hilton.com and Marriott.com, every tracked hotel, one Saturday stay about 4 weeks ahead, every room type. Plus SerpApi cash for the same stay. | About 17 Hilton + 1 Marriott, one page every 9 to 10 minutes |
+| On demand | When Atsu picks 2 to 5 hotels on the board | Same sites, same pace | 2 to 5 |
+| Cash backup | With every weekly check | SerpApi Google Hotels (free plan, 250 searches a month) | API calls, not site pages |
+
+Atsu knows both sites' terms forbid automated checks and chose this small,
+slow version. The PC must be on with the Claude app open while a check runs.
+
 ## 2. The parts
 
 ```
