@@ -139,6 +139,13 @@ section.box h2{margin:0 0 6px;font-size:13px;color:#000;background:var(--amb);di
 .brand b{display:block;color:var(--amb);font-size:12px}
 .brand .n{font-size:18px}
 dialog{background:#0b0b0b;color:var(--ink);border:1px solid var(--amb);border-radius:0;padding:0;width:min(780px,96vw);max-height:92vh}
+#rList{max-height:220px;overflow:auto;border:1px solid var(--line);padding:4px 8px;margin:6px 0}
+#rList h3{margin:6px 0 2px;font-size:12px;color:var(--amb);display:flex;gap:8px;align-items:center}
+#rList h3 button{font-size:11px;min-height:22px;padding:0 6px}
+#rList label{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:13px;color:var(--ink);cursor:pointer}
+#rList input{width:18px;min-height:18px;margin:0}
+.rph{display:flex;gap:8px;align-items:center;margin-top:8px}.rph button{min-height:26px;font-size:12px;padding:0 8px}
+#rEta .warn{color:var(--amb)}
 dialog::backdrop{background:#000c}
 dialog .in{padding:14px 16px;overflow:auto;max-height:88vh}
 dialog h2{margin:0 0 4px;color:var(--amb);font-size:18px}
@@ -159,6 +166,7 @@ dialog h2{margin:0 0 4px;color:var(--amb);font-size:18px}
 #ctx button:hover,#ctx button:focus{background:var(--hdr);color:var(--amb);outline:none}
 footer{position:sticky;bottom:0;background:#111;border-top:1px solid var(--amb);color:var(--dim);font-size:12px;padding:4px 12px;display:flex;gap:16px;flex-wrap:wrap}
 footer b{color:var(--amb)}
+a.map{text-decoration:none;font-size:13px;margin-left:2px;filter:saturate(.8)}
 td.c-cash{color:var(--ink);font-weight:600}
 td.c-pts{color:var(--blue);font-weight:600;border-left:1px solid #12263d;background:rgba(79,163,255,.05)}
 th.c-cash{color:var(--ink)}th.c-pts{color:var(--blue)}
@@ -183,6 +191,7 @@ th.c-cash{color:var(--ink)}th.c-pts{color:var(--blue)}
 <div class="tape" aria-label="Latest price moves"><div id="tape"></div></div>
 <div class="ctl">
   <div id="status" class="status" hidden></div>
+  <div id="eta" class="status" hidden style="border-color:var(--amb);color:var(--ink)"></div>
   <div class="bar chips" id="chips" role="group" aria-label="Area"></div>
   <div class="bar">
     <label class="f">Nights <input id="nights" type="number" min="1" max="30" value="1" inputmode="numeric"></label>
@@ -227,6 +236,7 @@ th.c-cash{color:var(--ink)}th.c-pts{color:var(--blue)}
   <div class="ch" id="ctxT"></div>
   <button role="menuitem" data-f="gp">GP  Price history chart</button>
   <button role="menuitem" data-f="site">WEB Open hotel site ↗</button>
+  <button role="menuitem" data-f="map">MAP Open in Google Maps ↗</button>
   <button role="menuitem" data-f="ref">REF Refresh this hotel</button>
   <button role="menuitem" data-f="cmp">CMP Compare all stay dates</button>
   <button role="menuitem" data-f="rgn">RGN Show only this region</button>
@@ -238,13 +248,13 @@ th.c-cash{color:var(--ink)}th.c-pts{color:var(--blue)}
 </div>
 <dialog id="dRefresh"><div class="in">
   <h2>Refresh prices</h2>
-  <p class="note">Pick what to check. Claude opens Hilton.com or Marriott.com for each hotel (read only, nothing is booked) and adds the new prices to the sheet.</p>
+  <p class="note">Tick the hotels to check (2 to 5 is quickest, about 1 minute each). Claude opens Hilton.com or Marriott.com for each hotel (read only, nothing is booked) and adds the new prices to the sheet.</p>
   <div class="grid2">
-    <label>Hotels <select id="rWhat"></select></label>
     <label>Check-in date <input id="rDate" type="date"></label>
     <label>Check-out date <input id="rOut" type="date"></label>
     <label>Nights <input id="rNights" type="number" min="1" max="30" value="1"></label>
   </div>
+  <div class="rpick"><div class="rph"><b>Hotels</b> <span id="rCount" class="flat"></span> <button type="button" id="rNone">Clear</button></div><div id="rList"></div><p class="note" id="rEta"></p></div>
   <div class="rcal"><div class="cal" id="rCal" aria-label="Pick check-in and check-out"></div><p class="note" id="rSum"></p></div>
   <div class="row-end"><button type="button" id="rCancel">Cancel</button><button type="button" class="primary" id="rGo">Send to Claude</button></div>
 </div></dialog>
@@ -318,6 +328,7 @@ function link(h,stay,nights){
   if(h.code&&/^[A-Z0-9]{5,8}$/.test(h.code)){const a=stay||addDays(today(),28);return 'https://www.hilton.com/en/book/reservation/rooms/?ctyhocn='+h.code+'&arrivalDate='+a+'&departureDate='+addDays(a,nights||1)+'&room1NumAdults=2&redeemPts=true'}
   return 'https://www.hilton.com/en/search/?query='+encodeURIComponent(h.name);
 }
+const mapUrl=h=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([h.name,h.area,h.region==='Japan'?'Japan':''].filter(Boolean).join(', '));
 const usd=(v,cur)=>v==null?null:(cur==='JPY'?v/S.fx:v);
 
 function parsePrices(values){
@@ -365,7 +376,7 @@ function rowsFor(){
 
 const symOf=h=>h.code||h.name.replace(/[^A-Za-z ]/g,'').split(/\s+/).filter(w=>w&&!/^(by|on|at|the|a|of)$/i.test(w)).map(w=>w[0]).join('').toUpperCase().slice(0,6);
 let seen=new Map(), firstPaint=true;
-const COLS=[{id:'sym',t:'SYM',l:1,w:110},{id:'nm',t:'HOTEL',l:1,w:270,c:'c-nm'},{id:'stay',t:'STAY',l:1,w:150},{id:'last',t:'CASH $',w:85,c:'c-cash'},{id:'pts',t:'POINTS',w:95,c:'c-pts'},{id:'cpp',t:'¢/PT',w:70},{id:'net',t:'NET CHG',w:85},{id:'pc',t:'%CHG',w:80,c:'c-pc'},{id:'pp',t:'PTS CHG',w:90,c:'c-pp'},{id:'hi',t:'HIGH',w:70,c:'c-hl'},{id:'lo',t:'LOW',w:70,c:'c-hl'},{id:'tm',t:'CHKD',w:70,c:'c-tm'},{id:'tr',t:'TREND',w:100,c:'c-tr'}];
+const COLS=[{id:'sym',t:'SYM',l:1,w:135},{id:'nm',t:'HOTEL',l:1,w:270,c:'c-nm'},{id:'stay',t:'STAY',l:1,w:150},{id:'last',t:'CASH $',w:85,c:'c-cash'},{id:'pts',t:'POINTS',w:95,c:'c-pts'},{id:'cpp',t:'¢/PT',w:70},{id:'net',t:'NET CHG',w:85},{id:'pc',t:'%CHG',w:80,c:'c-pc'},{id:'pp',t:'PTS CHG',w:90,c:'c-pp'},{id:'hi',t:'HIGH',w:70,c:'c-hl'},{id:'lo',t:'LOW',w:70,c:'c-hl'},{id:'tm',t:'CHKD',w:70,c:'c-tm'},{id:'tr',t:'TREND',w:100,c:'c-tr'}];
 const colDef=id=>COLS.find(c=>c.id===id);
 function colOrder(){const o=(S.cols||[]).filter(colDef);for(const c of COLS)if(!o.includes(c.id))o.push(c.id);return o}
 function cellCls(d){return [d.l?'l':'',d.c||'','k-'+d.id].filter(Boolean).join(' ')}
@@ -396,7 +407,7 @@ function render(){
   const items=[],perH=new Map(),idxH=new Map();for(const r of sorted)if(r.list)perH.set(r.h.name,(perH.get(r.h.name)||0)+1);
   for(const {h,list,other} of sorted){
     const hk=esc(h.name);
-    const C={sym:'<a href="'+esc(link(h,list?list[0].stay:null,S.nights))+'" target="_blank" rel="noopener" title="Open '+esc(h.name)+' on '+(isMar(h)?'Marriott':'Hilton')+'.com">'+esc(symOf(h))+' ↗</a>',
+    const C={sym:'<a href="'+esc(link(h,list?list[0].stay:null,S.nights))+'" target="_blank" rel="noopener" title="Open '+esc(h.name)+' on '+(isMar(h)?'Marriott':'Hilton')+'.com">'+esc(symOf(h))+' ↗</a> <a class="map" href="'+esc(mapUrl(h))+'" target="_blank" rel="noopener" title="Open '+esc(h.name)+' in Google Maps" aria-label="Map">📍</a>',
       nm:'<span title="'+esc(h.name)+'">'+esc(h.name)+'</span><small>'+esc(h.brand)+'</small>'};
     const msTag=list&&perH.get(h.name)>1?(idxH.set(h.name,(idxH.get(h.name)||0)+1),' <span class="ms" style="color:var(--cyan);font-size:11px">'+idxH.get(h.name)+'/'+perH.get(h.name)+'</span>'):'';
     const V={sym:symOf(h),nm:h.name+' '+h.brand};
@@ -525,15 +536,40 @@ function errText(e){const c=e&&e.code;
   return 'Could not read the sheet right now ('+(c||'error')+'). It retries by itself.'}
 const valuesOf=r=>{const p=r&&r.payload;return (p&&(p.values||(p.content&&p.content.values)))||[]};
 
+const pt=v=>{if(!v)return null;const t=new Date(String(v).trim().replace(' ','T'));return isNaN(t)?null:t}; // sheet times are Pacific, same as this browser
+const hm=t=>t.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+function reqTotal(r){const m=/(\d+)\s*(?:\/|of)\s*(\d+)/.exec(r[7]||r[6]||'');if(m)return {done:+m[1],total:+m[2]};
+  const w=String(r[1]||'');const t=hotels.filter(h=>!/^no/i.test(h.track));const n=/^all$/i.test(w)?t.length:t.some(h=>h.region===w)?t.filter(h=>h.region===w).length:w.split('|').filter(x=>x.trim()).length;return {done:0,total:n||1}}
+function reqPlan(){ // ETA for the running request and the ones waiting behind it
+  const now=Date.now(),open=reqs.map((r,i)=>({r,i})).filter(x=>/pending|checking|paused/i.test(x.r[4]||'pending'));
+  let t=now,pace=60e3;const out=new Map();
+  const run=open.find(x=>/checking|paused/i.test(x.r[4]));
+  const order=run?[run,...open.filter(x=>x!==run)]:open;
+  for(const x of order){const r=x.r,{done,total}=reqTotal(r),st=/paused/i.test(r[4])?'paused':/checking/i.test(r[4])?'checking':'waiting';
+    const start=pt(r[8]),pu=pt(r[9]),upd=pt(r[10]||r[8]);
+    if(x===run&&start&&done>=2)pace=Math.min(5*60e3,Math.max(30e3,(now-start)/done));
+    if(st==='paused'&&pu&&pu>t)t=+pu;
+    const eta=t+(total-done)*pace;
+    const stale=st==='checking'&&upd&&now-upd>10*60e3;
+    out.set(x.i,{st,done,total,eta:new Date(eta),pu,stale,upd});t=eta}
+  return out}
+function reqLine(p){if(!p)return '';
+  const left=Math.max(1,Math.round((p.eta-Date.now())/60e3)),lt=left>=60?Math.floor(left/60)+' h '+(left%60)+' min':left+' min';
+  if(p.st==='paused')return 'paused'+(p.pu?' until '+hm(p.pu):'')+' (site asked to slow down) · '+p.done+'/'+p.total+' hotels · done about '+hm(p.eta)+' ('+lt+')';
+  if(p.st==='checking')return (p.stale?'no progress since '+hm(p.upd)+' (PC may be offline) · ':'')+'checking '+p.done+'/'+p.total+' hotels · done about '+hm(p.eta)+' ('+lt+')';
+  return 'waiting in line · '+p.total+' hotels · done about '+hm(p.eta)+' ('+lt+')'}
 function renderReqs(){
-  const last=reqs.slice(-6).reverse();
-  $('reqs').innerHTML=last.length?last.map(r=>'<li><span class="n">'+esc(r[0])+'</span> · '+esc(r[1])+' · '+esc(r[2])+' · '+esc(r[3]||1)+' night(s) · <b style="color:'+(/done/i.test(r[4])?'var(--dn)':/fail/i.test(r[4])?'var(--up)':'var(--amb)')+'">'+esc(r[4]||'pending')+'</b>'+(r[6]?' · '+esc(r[6]):'')+'</li>').join(''):'<li>None yet.</li>';
-  const recent=r=>{const t=new Date(String(r[0]).replace(' ','T'));return isNaN(t)||Date.now()-t<20*60000};
-  const busy=reqs.some(r=>/pending|checking/i.test(r[4]||'')&&recent(r));
-  const stuck=reqs.some(r=>/pending|checking/i.test(r[4]||'')&&!recent(r));
-  if(stuck&&!busy)status('A refresh has been waiting over 20 minutes. Usually this means the Claude desktop app is closed on your PC. Open it, then press Refresh prices again or ask Claude in the project to run the hotel refresh.',true);
-  $('refresh').disabled=busy;$('refresh').textContent=busy?'Checking…':'↻ Refresh prices';
+  const plan=reqPlan(),last=reqs.map((r,i)=>({r,i})).slice(-6).reverse();
+  $('reqs').innerHTML=last.length?last.map(({r,i})=>{const p=plan.get(i),col=/done/i.test(r[4])?'var(--dn)':/fail/i.test(r[4])?'var(--up)':'var(--amb)';
+    return '<li><span class="n">'+esc(r[0])+'</span> · '+esc(r[1])+' · '+esc(r[2])+' · '+esc(r[3]||1)+' night(s) · <b style="color:'+col+'">'+esc(p?reqLine(p):(r[4]||'pending'))+'</b>'+(r[6]&&!p?' · '+esc(r[6]):'')+'</li>'}).join(''):'<li>None yet.</li>';
+  const ps=[...plan.values()];
+  if(!ps.length){$('refresh').textContent='↻ Refresh prices';$('eta').hidden=true;return}
+  const cur=ps[0],end=ps[ps.length-1];
+  $('eta').hidden=false;
+  $('eta').innerHTML='<b>PRICE CHECK</b> '+esc(reqLine(cur))+(ps.length>1?' · <span class="flat">'+(ps.length-1)+' more waiting, all done about '+esc(hm(end.eta))+'</span>':'')+' <span class="flat">(estimate: about 1 minute a hotel, read only)</span>';
+  $('refresh').textContent='↻ Refresh prices ('+ps.length+' in line)';
 }
+setInterval(()=>{if(reqs.length)renderReqs()},30000);
 
 function boot(){
   $('nights').value=S.nights;$('mode').value=S.mode;$('dates').value=S.dates;$('fx').value=S.fx;
@@ -566,6 +602,7 @@ function boot(){
     if(['cmp','rgn','brd'].includes(f)&&!S.prev)S.prev={q:S.q,dates:S.dates,region:S.region,area:S.area,label:f==='cmp'?'Comparing all stay dates: '+name:f==='brd'?'Brand only: '+h.brand:'Region only: '+h.region};
     if(f==='gp'&&k)openDetail(k);
     else if(f==='site'){const a=ctxRow.querySelector('.k-sym a');if(a)a.click()}
+    else if(f==='map'){window.open(mapUrl(h),'_blank','noopener')}
     else if(f==='ref')openRefresh(name,now?now.stay:null,now?now.nights:null);
     else if(f==='cmp'){S.stayF=null;S.q=name;$('q').value=name;S.dates='all';$('dates').value='all';render()}
     else if(f==='rgn'){S.region=h.region;S.area='All';render()}
@@ -588,6 +625,9 @@ function boot(){
     const y=RC.y,m=RC.m;drawRCal();RC.y=y;RC.m=m;$('rCal').querySelector('[data-d="'+d+'"]')?.focus()});
   $('rCancel').onclick=()=>$('dRefresh').close();
   $('rGo').onclick=sendRefresh;
+  $('rList').addEventListener('change',rUpdate);
+  $('rList').addEventListener('click',e=>{const b=e.target.closest('[data-rg]');if(!b)return;const bx=[...$('rList').querySelectorAll('input[data-h]')].filter(x=>hotelOf(x.dataset.h).region===b.dataset.rg),all=bx.every(x=>x.checked);bx.forEach(x=>x.checked=!all);rUpdate()});
+  $('rNone').onclick=()=>{$('rList').querySelectorAll('input').forEach(x=>x.checked=false);rUpdate()};
   const saveCols=()=>{store.cols=S.cols;store.w=S.w;store.hide=S.hide;save()};
   const head=$('headRow');let dragId=null,rz=null;
   head.addEventListener('dragstart',e=>{const th=e.target.closest('th');if(!th||rz){e.preventDefault();return}dragId=th.dataset.c;th.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(x){}});
@@ -654,10 +694,10 @@ function boot(){
       return parts.length?parts.join('<br>'):null}
     if(el.closest('#fbar span'))return '<span style="color:var(--cyan)">Cyan tag:</span> a sort or filter is on. Click "Clear sort & filters" to remove it.';
     if(el.matches('.fon'))return '<span style="color:var(--cyan)">⧩</span> A filter is on for this column.';
-    if(el.matches('td.k-sym, td.k-sym *'))return '<b>Amber code = hotel symbol</b><br>The hotel\'s own code on '+(h&&isMar(h)?'Marriott':'Hilton')+'.com, like a stock symbol. Click it to open the hotel\'s page for this date.';
+    if(el.matches('td.k-sym, td.k-sym *'))return '<b>Amber code = hotel symbol</b><br>The hotel\'s own code on '+(h&&isMar(h)?'Marriott':'Hilton')+'.com, like a stock symbol. Click it to open the hotel\'s page for this date. Click 📍 to open the hotel in Google Maps.';
     if(el.closest('tr.grp'))return '<b>Amber bar = region</b><br>Hotels are grouped by region, like stock exchanges. Use the drop-down to switch region or show all.';
     if(el.closest('#headRow th')){const c=el.closest('th').dataset.c,stay=S.mode==='stay';const D={
-      sym:'<b>SYM: hotel symbol</b><br>The hotel\'s own code on Hilton.com or Marriott.com, like a stock symbol. Click it to open the hotel\'s booking page (just to look).',
+      sym:'<b>SYM: hotel symbol</b><br>The hotel\'s own code on Hilton.com or Marriott.com, like a stock symbol. Click it to open the hotel\'s booking page (just to look). 📍 opens the hotel in Google Maps.',
       nm:'<b>HOTEL</b><br>Hotel name, with its brand in grey.',
       stay:'<b>STAY</b><br>Check-in date, weekday and number of nights checked (1N = 1 night, 2N = 2 nights). One hotel can have several rows: one per check-in date and stay length. Prices only ever compare against the same hotel, same date and same nights.',
       last:'<b>CASH $: latest cash price</b><br>Newest cash price '+(stay?'for the whole stay':'per night')+' in US dollars, before tax. Uses the flexible (refundable) rate when there is one.',
@@ -728,15 +768,19 @@ function start(){
   mcp.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'Hotels!A2:H'},ev=>{
     if(ev.type==='error')return;
     hotels=parseHotels(valuesOf(ev.result));render();if($('dHotels').open)renderHotels()},{refetchInterval:120000});
-  mcp.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:"'Board requests'!A2:G"},ev=>{if(ev.type==='error')return;reqs=valuesOf(ev.result).filter(r=>r[0]);renderReqs()},{refetchInterval:30000});
+  mcp.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:"'Board requests'!A2:K"},ev=>{if(ev.type==='error')return;reqs=valuesOf(ev.result).filter(r=>r[0]);renderReqs()},{refetchInterval:30000});
 }
+const rPicked=()=>[...$('rList').querySelectorAll('input[data-h]:checked')].map(x=>x.dataset.h);
+function rUpdate(){const n=rPicked().length,pl=[...reqPlan().values()],q=pl.length,base=q?+pl[q-1].eta:Date.now();
+  $('rCount').textContent=n?n+' picked':'none picked yet';$('rGo').disabled=!n;
+  $('rEta').innerHTML=n?'About '+n+' min for '+n+' hotel'+(n>1?'s':'')+' (roughly 1 minute each, done about '+hm(new Date(base+n*60e3))+(q?' after the '+q+' request'+(q>1?'s':'')+' already in line':'')+').'+(n>5?'<br><span class="warn">That is more than 5. Checking many hotels is the weekly check\'s job; picking fewer is faster.</span>':''):'Tick at least one hotel.'}
 function openRefresh(hotel,date,nights){if(!mcp)return;
-  const opts=['ALL',...new Set(hotels.map(h=>h.region))].map(r=>'<option value="'+esc(r)+'">'+(r==='ALL'?'All tracked hotels':'All in '+esc(r))+'</option>').join('')+hotels.filter(h=>!/^no/i.test(h.track)).map(h=>'<option value="'+esc(h.name)+'">'+esc(h.name)+'</option>').join('');
-  $('rWhat').innerHTML=opts;$('rWhat').value=hotel&&hotels.some(h=>h.name===hotel)?hotel:(S.region==='All'?'ALL':S.region);
-  $('rDate').value=date||$('rDate').value||addDays(today(),28);$('rNights').value=nights||S.nights;$('rOut').value=addDays($('rDate').value,+$('rNights').value);RC.y=null;RC.pick=0;drawRCal();$('dRefresh').showModal();
+  const tr=hotels.filter(h=>!/^no/i.test(h.track)),regs=[...new Set(tr.map(h=>h.region))];
+  $('rList').innerHTML=regs.map(r=>'<h3>'+esc(r.toUpperCase())+' <button type="button" data-rg="'+esc(r)+'">tick all '+tr.filter(h=>h.region===r).length+'</button></h3>'+tr.filter(h=>h.region===r).map(h=>'<label><input type="checkbox" data-h="'+esc(h.name)+'"'+(h.name===hotel?' checked':'')+'> '+esc(h.name)+' <span class="flat">'+esc(h.area)+'</span></label>').join('')).join('');
+  $('rDate').value=date||$('rDate').value||addDays(today(),28);$('rNights').value=nights||S.nights;$('rOut').value=addDays($('rDate').value,+$('rNights').value);RC.y=null;RC.pick=0;drawRCal();rUpdate();$('dRefresh').showModal();
 }
 async function sendRefresh(){
-  const what=$('rWhat').value,date=$('rDate').value,n=Math.max(1,parseInt($('rNights').value)||1);
+  const picked=rPicked();if(!picked.length)return;const what=picked.join(' | '),date=$('rDate').value,n=Math.max(1,parseInt($('rNights').value)||1);
   if(!date){$('rDate').focus();return}
   $('rGo').disabled=true;
   const stamp=new Date().toLocaleString('sv-SE').slice(0,16);

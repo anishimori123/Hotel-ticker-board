@@ -4,6 +4,22 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.8.3 · 2026-12-17 · about 5 min
+- Every SYM cell now has a 📍 next to the ↗. It opens the hotel in Google Maps, searching by name, area and country. The right-click menu has "MAP Open in Google Maps ↗" too. It's free and needs no key.
+**Why:** asked by Atsu.
+
+## v0.8.2 · 2026-12-17 · about 15 min
+- The Refresh box now starts with no hotels picked. Tick the hotels you want, or use "tick all" for a whole region. It shows the ETA at about 1 minute per hotel, counting the requests already in line, and warns when more than 5 are picked, because the full sweep is the weekly check's job.
+- Opening Refresh from a hotel row ticks that hotel.
+- The default pace in the PRICE CHECK bar is now about 1 minute per hotel.
+**Why:** Atsu will usually check 2 to 5 hotels at a time, to avoid long waits.
+
+## v0.8.1 · 2026-12-17 · about 15 min
+- New PRICE CHECK bar with an ETA: "checking 7/18 hotels · done about 3:11 PM (31 min)", "paused until 2:59 PM (site asked to slow down)" or "waiting in line", plus when everything waiting will be done. The Refresh button shows how many requests are in line, and you can still add more.
+- The ETA uses the real pace once 2 hotels are done, otherwise about 45 seconds a hotel. It updates every 30 seconds. If there has been no progress for 10 minutes, it says the PC may be offline.
+- Board requests tab: new columns H Progress (7/18), I Started at, J Paused until, K Updated at, filled in by the price checker.
+**Why:** checks now go slowly on purpose so Hilton.com doesn't block them, and Atsu asked to see an ETA.
+
 ## v0.8.0 · 2026-12-17 · about 35 min
 **Changed**
 - Click a day on the mini calendar to show prices for a stay starting that day. The Nights box sets how many nights (1 = Sat Jan 16 to Sun Jan 17). The bar says how many hotels have that exact stay saved, which other stay lengths are saved, and has a "Check this stay now" button. Back, ✕, Esc or Backspace returns to the full list.
@@ -62,4 +78,4 @@ Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save 
 
 The GitHub repo uses the same `index.html` as the main board, plus a small view-only patch: when the page opens outside claude.ai it reads `data/board.json` instead of the Google Sheet and hides Refresh, Stop tracking, the refresh queue and the add-hotel form.
 
-- 2026-12-17 · about 45 min total: put the board on GitHub, turned on GitHub Pages, added `data/board.json` and the view-only mode, added a daily copy job (11:47 PM Pacific). Synced with main board v0.3.0, v0.4.0 and v0.8.0.
+- 2026-12-17 · about 45 min total: put the board on GitHub, turned on GitHub Pages, added `data/board.json` and the view-only mode, added a daily copy job (11:47 PM Pacific). Synced with main board v0.3.0, v0.4.0, v0.8.0 and v0.8.3 (includes the 📍 Google Maps link).
