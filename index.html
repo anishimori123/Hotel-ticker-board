@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel ticker</title>
+<meta name="claude:search" content="A dark trading-terminal style board for hotel prices. Hotels are grouped by region like stock exchanges, with cash price, points price and cents per point, and green or red arrows showing whether each price went down or up since the last check. It reads its history from a Google Sheet and has a refresh button, trend lines and a hotel list you can edit. Similar to a stock ticker or market watch screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07090c;--pan:#10141a;--pan2:#161b23;--line:#242b36;--ink:#e8ecf1;--dim:#8b96a5;--amb:#ffb020;--up:#ff4d5e;--dn:#2fd47a;--blue:#5ab0ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans Condensed",system-ui,sans-serif;overflow-x:clip}
+.n,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--blue)}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--pan2);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 12px}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,tr:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.scroll{overflow-x:auto}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 20px;background:var(--pan);border-bottom:2px solid var(--amb)}
+header h1{margin:0;font-size:34px;line-height:1.05;font-weight:700;color:var(--amb)}
+header .meta{color:var(--dim);font-size:14px}
+header .grow{flex:1}
+#refresh{background:var(--amb);color:#111;border:0;font-weight:700;padding:0 20px}
+#refresh[disabled]{opacity:.6;cursor:wait}
+.tape{overflow:hidden;white-space:nowrap;background:#000;border-bottom:1px solid var(--line);height:38px;display:flex;align-items:center}
+.tape div{display:inline-block;padding-left:100%;animation:tape 60s linear infinite}
+.tape span{margin-right:34px;font-size:15px}
+@keyframes tape{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.tape div{animation:none;padding-left:16px}}
+main{max-width:1400px;margin:0 auto;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tabs button{background:transparent;border-color:var(--line);font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--amb);color:#111;border-color:var(--amb)}
+.chips button{min-height:36px;font-size:14px;border-radius:18px}
+.chips button[aria-pressed=true]{border-color:var(--amb);color:var(--amb)}
+label.f{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:14px}
+label.f input{width:84px}
+#q{width:200px}
+.note{color:var(--dim);font-size:14px;margin:6px 0 14px}
+.status{padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--amb);background:var(--pan);border-radius:6px;margin-bottom:12px;font-size:15px}
+.status.err{border-left-color:var(--up)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{position:sticky;top:0;background:var(--pan);color:var(--dim);font-weight:600;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:13px}
+th:first-child,th:nth-child(2){text-align:left}
+td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td:first-child,td:nth-child(2){text-align:left}
+tr.row{cursor:pointer}
+tr.row:hover{background:var(--pan2)}
+tr.grp td{background:#0d1117;color:var(--amb);font-weight:700;font-size:15px;text-align:left;padding-top:16px;border-bottom:1px solid var(--amb)}
+tr.grp small{color:var(--dim);font-weight:400;margin-left:10px}
+.hn{font-weight:600;white-space:normal;min-width:190px}
+.hn small{display:block;color:var(--dim);font-weight:400;font-size:13px}
+.go{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:32px;margin-left:6px;border:1px solid var(--line);border-radius:5px;text-decoration:none;font-size:13px;color:var(--blue)}
+.dn{color:var(--dn)}.up{color:var(--up)}.flat{color:var(--dim)}
+.cpp{display:inline-block;min-width:54px;padding:2px 6px;border-radius:4px;text-align:center}
+.c0{background:#3a1519;color:#ff9aa4}.c1{background:#2b2612;color:#ffd27a}.c2{background:#0f2d1d;color:#7cf0ad}.c3{background:#0a3d24;color:#b6ffd4;font-weight:600}
+.sold{color:var(--dim);font-style:italic}
+svg.sp{width:90px;height:26px;vertical-align:middle}
+section.box{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:18px}
+section.box h2{margin:0 0 10px;font-size:20px;color:var(--amb)}
+.brands{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.brand{background:var(--pan2);border-radius:6px;padding:10px 12px}
+.brand b{display:block}
+.brand .n{font-size:22px}
+dialog{background:var(--pan);color:var(--ink);border:1px solid var(--amb);border-radius:10px;padding:0;width:min(760px,96vw);max-height:92vh}
+dialog::backdrop{background:#000a}
+dialog .in{padding:18px 20px;overflow:auto;max-height:88vh}
+dialog h2{margin:0 0 4px;color:var(--amb);font-size:24px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.grid2 label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--dim)}
+.row-end{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.primary{background:var(--amb);color:#111;border:0;font-weight:700}
+#chart{width:100%;height:240px;display:block;background:#0a0d12;border-radius:6px}
+.legend{font-size:13px;color:var(--dim)}
+.hot table td,.hot table th{font-size:14px}
+.reqs li{font-size:14px;color:var(--dim)}
+@media(max-width:600px){header h1{font-size:28px}#q{width:100%}main{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hotel ticker</h1>
+  <div class="meta"><span id="clock" class="mono"></span> · <span id="fresh">Loading prices…</span></div>
+  <div class="grow"></div>
+  <button id="manage" type="button">Hotels list</button>
+  <button id="refresh" type="button">↻ Refresh prices</button>
+</header>
+<div class="tape" aria-label="Latest price moves"><div id="tape" class="mono"></div></div>
+<main>
+  <div id="status" class="status" hidden></div>
+  <div class="bar tabs" id="tabs" role="group" aria-label="Region"></div>
+  <div class="bar chips" id="chips" role="group" aria-label="Area"></div>
+  <div class="bar">
+    <label class="f">Nights <input id="nights" type="number" min="1" max="30" value="1" inputmode="numeric"></label>
+    <label class="f">Show <select id="mode"><option value="night">Per night</option><option value="stay">Whole stay</option></select></label>
+    <label class="f">Stay dates <select id="dates"><option value="latest">Latest check only</option><option value="all">All tracked dates</option></select></label>
+    <label class="f">¥ per $1 <input id="fx" type="number" min="50" max="400" step="1" value="150"></label>
+    <input id="q" type="search" placeholder="Search hotel or brand" aria-label="Search hotel or brand">
+  </div>
+  <p class="note">Green ▼ = cheaper than the last check, red ▲ = more expensive. Cents per point (¢/pt) = cash ÷ points × 100: red under 0.4 (pay cash), amber 0.4 to 0.5, green 0.5 and up (use points). Whole stay uses Hilton's 5th night free on points. Cash is before tax.</p>
+  <div class="scroll"><table id="board">
+    <thead><tr><th>Hotel</th><th>Stay</th><th>Cash</th><th>Chg</th><th>Points</th><th>Chg</th><th>¢/pt</th><th>Checked</th><th>Trend</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="9" class="flat">Loading from your Hotel tracker sheet…</td></tr></tbody>
+  </table></div>
+  <section class="box">
+    <h2>Brands</h2>
+    <p class="note">Average of each brand's latest prices on this board, and how they moved since the check before.</p>
+    <div class="brands" id="brands"></div>
+  </section>
+  <section class="box">
+    <h2>Refresh requests</h2>
+    <ul class="reqs" id="reqs"><li>None yet.</li></ul>
+    <p class="note">Prices are read from Hilton.com by Claude using the browser in the Claude desktop app on your PC, so the app must be open. A check takes a few minutes. The board updates by itself. Data lives in your <a id="sheetlink" href="https://docs.google.com/spreadsheets/d/1KZwYnDLTTn5uJV1bze-Lk3qzCR2Rx6CLCTRj63pi2Ic/edit" target="_blank" rel="noopener">Hotel tracker sheet</a>.</p>
+  </section>
+</main>
+
+<dialog id="dRefresh"><div class="in">
+  <h2>Refresh prices</h2>
+  <p class="note">Pick what to check. Claude opens Hilton.com for each hotel and adds the new prices to the sheet.</p>
+  <div class="grid2">
+    <label>Hotels <select id="rWhat"></select></label>
+    <label>Check-in date <input id="rDate" type="date"></label>
+    <label>Nights <input id="rNights" type="number" min="1" max="30" value="1"></label>
+  </div>
+  <div class="row-end"><button type="button" id="rCancel">Cancel</button><button type="button" class="primary" id="rGo">Send to Claude</button></div>
+</div></dialog>
+
+<dialog id="dDetail"><div class="in">
+  <h2 id="dTitle"></h2>
+  <p class="note" id="dSub"></p>
+  <svg id="chart" role="img" aria-label="Price history"></svg>
+  <p class="legend"><span style="color:var(--amb)">━ cash per night ($)</span> &nbsp; <span style="color:var(--blue)">━ points per night</span></p>
+  <div class="scroll"><table><thead><tr><th>Checked</th><th>Stay</th><th>Cash</th><th>Points</th><th>¢/pt</th><th>Notes</th></tr></thead><tbody id="dRows"></tbody></table></div>
+  <div class="row-end"><a id="dLink" class="go" style="padding:0 14px;min-height:44px" target="_blank" rel="noopener">Open on Hilton.com ↗</a><button type="button" id="dClose">Close</button></div>
+</div></dialog>
+
+<dialog id="dHotels" class="hot"><div class="in">
+  <h2>Hotels list</h2>
+  <p class="note">Turn a hotel on or off, or add a new one. The Hilton code is optional: Claude finds it on the first check. You can also edit the Hotels tab in the sheet directly.</p>
+  <div class="scroll"><table><thead><tr><th>Hotel</th><th>Region</th><th>Area</th><th>Brand</th><th>Code</th><th>Track</th></tr></thead><tbody id="hRows"></tbody></table></div>
+  <h2 style="font-size:19px;margin-top:16px">Add a hotel</h2>
+  <form id="hForm" class="grid2">
+    <label>Hotel name <input id="hName" required placeholder="Hilton Tokyo Bay"></label>
+    <label>Region <input id="hRegion" list="regionList" required placeholder="Japan"></label>
+    <label>Area <input id="hArea" placeholder="Tokyo"></label>
+    <label>Brand <input id="hBrand" list="brandList" placeholder="Hilton"></label>
+    <label>Hilton code (optional) <input id="hCode" placeholder="TYOBHHI"></label>
+    <div style="display:flex;align-items:end"><button class="primary" type="submit">Add hotel</button></div>
+  </form>
+  <datalist id="regionList"></datalist><datalist id="brandList"></datalist>
+  <div class="row-end"><button type="button" id="hClose">Close</button></div>
+</div></dialog>
+
+<script>
+{
+const SHEET='1KZwYnDLTTn5uJV1bze-Lk3qzCR2Rx6CLCTRj63pi2Ic', TRIGGER='trig_01CYqfRqCUXEaRWmProJsqzp';
+const GS='Google Sheets', CCR='Claude Code Remote';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=s=>{if(s==null||s==='')return null;const v=parseFloat(String(s).replace(/[^0-9.\-]/g,''));return isNaN(v)?null:v};
+const fmt=(v,d=0)=>v==null?'–':v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=(iso,n)=>{const [y,m,d]=iso.split('-').map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const dayName=iso=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})};
+let store={};try{store=JSON.parse(localStorage.getItem('hotelTicker')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('hotelTicker',JSON.stringify(store))}catch(e){}};
+const S={region:store.region||'All',area:'All',nights:store.nights||1,mode:store.mode||'night',dates:store.dates||'latest',fx:store.fx||150,q:''};
+let hotels=[], prices=[], reqs=[], mcp=null;
+
+const hotelOf=name=>hotels.find(h=>h.name===name)||{name,region:'Other',area:'',brand:guessBrand(name),code:'',track:'Yes'};
+function guessBrand(n){for(const b of['Embassy Suites','Curio','Waldorf Astoria','Conrad','Hampton','DoubleTree','Tapestry','HGV','Hilton'])if(n.includes(b))return b==='Curio'?'Curio Collection':b==='HGV'?'Hilton Grand Vacations':b;return 'Other'}
+function link(h,stay,nights){
+  if(h.code&&/^[A-Z0-9]{5,8}$/.test(h.code)){const a=stay||addDays(today(),28);return 'https://www.hilton.com/en/book/reservation/rooms/?ctyhocn='+h.code+'&arrivalDate='+a+'&departureDate='+addDays(a,nights||1)+'&room1NumAdults=2&redeemPts=true'}
+  return 'https://www.hilton.com/en/search/?query='+encodeURIComponent(h.name);
+}
+const usd=(v,cur)=>v==null?null:(cur==='JPY'?v/S.fx:v);
+
+function parsePrices(values){
+  return values.filter(r=>r&&r[0]&&/^\d{4}-\d{2}-\d{2}/.test(r[0])&&r[3]).map((r,i)=>{
+    const cur=(r[11]||'USD').trim().toUpperCase();
+    return {i,checked:r[0],stay:r[1],night:r[2],hotel:r[3],pts:num(r[4]),flex:usd(num(r[5]),cur),low:usd(num(r[6]),cur),sold:/yes/i.test(r[8]||''),notes:r[9]||'',nights:num(r[10])||1,cur};
+  });
+}
+function series(){ // group per hotel|stay|nights, ordered by check
+  const m=new Map();
+  for(const p of prices){const k=p.hotel+'|'+p.stay+'|'+p.nights;if(!m.has(k))m.set(k,[]);m.get(k).push(p)}
+  for(const a of m.values())a.sort((x,y)=>x.checked<y.checked?-1:x.checked>y.checked?1:x.i-y.i);
+  return m;
+}
+function cash(p){return p?(p.flex??p.low):null}
+function cppOf(p){const c=cash(p);return c!=null&&p.pts?c/p.pts*100:null}
+function cppClass(v){return v==null?'':v<0.4?'c0':v<0.5?'c1':v<0.7?'c2':'c3'}
+function stayVal(v,isPts){if(v==null)return null;if(S.mode!=='stay')return v;const n=S.nights;return isPts?v*(n-Math.floor(n/5)):v*n}
+function chg(a,b,isPts,d){ // a=now b=before
+  if(a==null||b==null)return '<span class="flat">–</span>';
+  const diff=a-b;if(Math.abs(diff)<1e-9)return '<span class="flat">0</span>';
+  const pct=b?diff/b*100:0, c=diff<0?'dn':'up', ar=diff<0?'▼':'▲';
+  return '<span class="'+c+' n">'+ar+' '+(isPts?'':'$')+fmt(Math.abs(stayVal(diff,isPts)),d)+' <small>('+fmt(Math.abs(pct),1)+'%)</small></span>';
+}
+function spark(list){
+  const v=list.map(cash).filter(x=>x!=null);if(v.length<2)return '<span class="flat">–</span>';
+  const mn=Math.min(...v),mx=Math.max(...v),w=90,h=26,r=mx-mn||1;
+  const pts=v.map((x,i)=>(i/(v.length-1)*(w-4)+2).toFixed(1)+','+(h-3-(x-mn)/r*(h-6)).toFixed(1)).join(' ');
+  const col=v[v.length-1]<v[0]?'var(--dn)':v[v.length-1]>v[0]?'var(--up)':'var(--dim)';
+  return '<svg class="sp" viewBox="0 0 90 26" aria-hidden="true"><polyline fill="none" stroke="'+col+'" stroke-width="1.6" points="'+pts+'"/></svg>';
+}
+
+function rowsFor(){
+  const m=series(), out=[];
+  const byHotel=new Map();
+  for(const [k,list] of m){const h=list[0].hotel;if(!byHotel.has(h))byHotel.set(h,[]);byHotel.get(h).push(list)}
+  const names=new Set([...hotels.filter(h=>!/^no/i.test(h.track)).map(h=>h.name),...byHotel.keys()]);
+  for(const name of names){
+    const h=hotelOf(name); if(/^no/i.test(h.track))continue;
+    if(S.region!=='All'&&h.region!==S.region)continue;
+    if(S.area!=='All'&&h.area!==S.area)continue;
+    if(S.q&&!(name+' '+h.brand+' '+h.area).toLowerCase().includes(S.q.toLowerCase()))continue;
+    let lists=byHotel.get(name)||[];
+    if(S.dates==='latest'&&lists.length){const lastChk=lists.map(l=>l[l.length-1].checked).sort().pop();lists=lists.filter(l=>l[l.length-1].checked===lastChk)}
+    if(!lists.length)out.push({h,list:null});
+    for(const l of lists.sort((a,b)=>a[0].stay<b[0].stay?-1:1))out.push({h,list:l});
+  }
+  return out;
+}
+
+function render(){
+  const regions=['All',...new Set([...hotels.map(h=>h.region),...prices.map(p=>hotelOf(p.hotel).region)].filter(Boolean))];
+  if(!regions.includes(S.region))S.region='All';
+  $('tabs').innerHTML=regions.map(r=>'<button type="button" data-r="'+esc(r)+'" aria-pressed="'+(r===S.region)+'">'+esc(r)+'</button>').join('');
+  const areas=S.region==='All'?[]:['All',...new Set(hotels.filter(h=>h.region===S.region).map(h=>h.area).filter(Boolean))];
+  $('chips').innerHTML=areas.length>2?areas.map(a=>'<button type="button" data-a="'+esc(a)+'" aria-pressed="'+(a===S.area)+'">'+esc(a)+'</button>').join(''):'';
+  const rows=rowsFor(); let html='', grp='';
+  const ro=r=>{const i=regions.indexOf(r);return i<0?99:i};const sorted=rows.sort((a,b)=>ro(a.h.region)-ro(b.h.region)||a.h.area.localeCompare(b.h.area));
+  for(const {h,list} of sorted){
+    if(h.region!==grp){grp=h.region;const cnt=new Set(sorted.filter(x=>x.h.region===grp).map(x=>x.h.name)).size;html+='<tr class="grp"><td colspan="9">'+esc(grp)+'<small>'+cnt+(cnt===1?' hotel':' hotels')+'</small></td></tr>'}
+    const go='<a class="go" href="'+esc(link(h,list?list[0].stay:null,S.nights))+'" target="_blank" rel="noopener" title="Open on Hilton.com">↗</a>';
+    const name='<td class="hn">'+esc(h.name)+go+'<small>'+esc([h.brand,h.area].filter(Boolean).join(' · '))+'</small></td>';
+    if(!list){html+='<tr>'+name+'<td colspan="8" class="flat">No price yet. Press Refresh prices to check it.</td></tr>';continue}
+    const now=list[list.length-1], prev=[...list].slice(0,-1).reverse().find(p=>cash(p)!=null||p.pts!=null);
+    const key=esc(now.hotel+'|'+now.stay+'|'+now.nights);
+    const stay='<td>'+esc(dayName(now.stay))+(now.nights>1?' <small class="flat">'+now.nights+'n</small>':'')+'</td>';
+    if(now.sold&&cash(now)==null&&!now.pts){html+='<tr class="row" tabindex="0" data-k="'+key+'">'+name+stay+'<td colspan="5" class="sold">Sold out</td><td class="n flat">'+esc(now.checked.slice(5))+'</td><td>'+spark(list)+'</td></tr>';continue}
+    const c=cash(now), cp=cppOf(now);
+    html+='<tr class="row" tabindex="0" data-k="'+key+'">'+name+stay+
+      '<td class="n">'+(c==null?'<span class="flat">–</span>':'$'+fmt(stayVal(c)))+'</td>'+
+      '<td>'+chg(c,cash(prev),false,0)+'</td>'+
+      '<td class="n">'+(now.pts?fmt(stayVal(now.pts,true)):'<span class="flat" title="No points price">cash only</span>')+'</td>'+
+      '<td>'+chg(now.pts,prev?.pts,true,0)+'</td>'+
+      '<td>'+(cp==null?'<span class="flat">–</span>':'<span class="cpp n '+cppClass(cp)+'">'+fmt(cp,2)+'</span>')+'</td>'+
+      '<td class="n flat">'+esc(now.checked.slice(5))+'</td><td>'+spark(list)+'</td></tr>';
+  }
+  $('rows').innerHTML=html||'<tr><td colspan="9" class="flat">No hotels match. Try another region or clear the search.</td></tr>';
+  renderTape(); renderBrands(rows);
+}
+function renderTape(){
+  const m=series(), bits=[];
+  for(const list of m.values()){
+    const now=list[list.length-1], prev=list.slice(0,-1).reverse().find(p=>cash(p)!=null), h=hotelOf(now.hotel), c=cash(now);
+    if(c==null)continue;
+    const tag=esc((h.code||h.name.split(' ').slice(0,2).join(' ')))+' '+esc(now.stay.slice(5));
+    let mv='<span class="flat">■</span>';
+    if(prev&&cash(prev)!=null&&cash(prev)!==c){const d=c-cash(prev);mv='<span class="'+(d<0?'dn':'up')+'">'+(d<0?'▼':'▲')+fmt(Math.abs(d/cash(prev)*100),1)+'%</span>'}
+    bits.push('<span><b style="color:var(--amb)">'+tag+'</b> $'+fmt(c)+' '+mv+'</span>');
+  }
+  $('tape').innerHTML=bits.join('')||'<span>Waiting for prices…</span>';
+}
+function renderBrands(rows){
+  const g=new Map();
+  for(const {h,list} of rows){if(!list)continue;const now=list[list.length-1],prev=list.slice(0,-1).reverse().find(p=>cash(p)!=null);if(!g.has(h.brand))g.set(h.brand,{c:[],cpp:[],d:[]});const b=g.get(h.brand);if(cash(now)!=null)b.c.push(cash(now));const cp=cppOf(now);if(cp!=null)b.cpp.push(cp);if(prev&&cash(now)!=null)b.d.push((cash(now)-cash(prev))/cash(prev)*100)}
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  $('brands').innerHTML=[...g].map(([b,v])=>{const d=avg(v.d),cp=avg(v.cpp);return '<div class="brand"><b>'+esc(b)+'</b><span class="n">$'+fmt(avg(v.c))+'</span> <span class="flat">avg per night</span><br>'+(cp==null?'<span class="flat">no points data</span>':'<span class="cpp n '+cppClass(cp)+'">'+fmt(cp,2)+' ¢/pt</span>')+' '+(d==null?'':'<span class="n '+(d<0?'dn':d>0?'up':'flat')+'">'+(d<0?'▼':d>0?'▲':'')+fmt(Math.abs(d),1)+'%</span>')+'</div>'}).join('')||'<p class="flat">No brand data yet.</p>';
+}
+
+function openDetail(k){
+  const list=series().get(k);if(!list)return;const now=list[list.length-1],h=hotelOf(now.hotel);
+  $('dTitle').textContent=h.name;
+  $('dSub').textContent=[h.brand,h.region,h.area].filter(Boolean).join(' · ')+' · stay '+dayName(now.stay)+' · '+now.nights+' night'+(now.nights>1?'s':'');
+  $('dLink').href=link(h,now.stay,now.nights);
+  const all=prices.filter(p=>p.hotel===now.hotel).sort((a,b)=>a.checked<b.checked?1:-1);
+  $('dRows').innerHTML=all.map(p=>{const cp=cppOf(p);return '<tr><td class="n">'+esc(p.checked)+'</td><td>'+esc(dayName(p.stay))+'</td><td class="n">'+(p.sold&&cash(p)==null?'<span class="sold">Sold out</span>':cash(p)==null?'–':'$'+fmt(cash(p)))+'</td><td class="n">'+(p.pts?fmt(p.pts):'–')+'</td><td>'+(cp==null?'–':'<span class="cpp n '+cppClass(cp)+'">'+fmt(cp,2)+'</span>')+'</td><td style="white-space:normal;text-align:left" class="flat">'+esc(p.notes)+'</td></tr>'}).join('');
+  $('dDetail').showModal(); requestAnimationFrame(()=>drawChart(list));
+}
+function drawChart(list){
+  const svg=$('chart'),W=svg.clientWidth||600,H=240,P=36;svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  const pts=list.filter(p=>cash(p)!=null||p.pts);
+  if(pts.length<2){svg.innerHTML='<text x="'+W/2+'" y="'+H/2+'" fill="#8b96a5" text-anchor="middle" font-size="14">Needs 2 or more checks for a trend line. Each refresh adds one.</text>';return}
+  const line=(vals,col,lab)=>{const v=vals.filter(x=>x!=null);if(v.length<1)return '';const mn=Math.min(...v)*0.97,mx=Math.max(...v)*1.03,r=mx-mn||1;
+    const xy=vals.map((x,i)=>x==null?null:[P+i/(vals.length-1)*(W-2*P),H-P-(x-mn)/r*(H-2*P)]).filter(Boolean);
+    return '<polyline fill="none" stroke="'+col+'" stroke-width="2" points="'+xy.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')+'"/>'+xy.map(p=>'<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3" fill="'+col+'"/>').join('')+'<text x="'+(lab?W-4:4)+'" y="14" fill="'+col+'" font-size="12" text-anchor="'+(lab?'end':'start')+'">'+(lab?fmt(mn/0.97)+'–'+fmt(mx/1.03)+' pts':'$'+fmt(mn/0.97)+'–$'+fmt(mx/1.03))+'</text>'};
+  svg.innerHTML=line(pts.map(cash),'#ffb020',0)+line(pts.map(p=>p.pts),'#5ab0ff',1)+pts.map((p,i)=>'<text x="'+(P+i/(pts.length-1)*(W-2*P)).toFixed(1)+'" y="'+(H-10)+'" fill="#8b96a5" font-size="11" text-anchor="middle">'+esc(p.checked.slice(5))+'</text>').join('');
+}
+
+function status(msg,err){const s=$('status');if(!msg){s.hidden=true;return}s.hidden=false;s.className='status'+(err?' err':'');s.textContent=msg}
+function errText(e){const c=e&&e.code;
+  if(c==='server_not_connected')return 'Google Sheets is not connected. Add it in claude.ai Settings → Connectors, then reload.';
+  if(c==='needs_reauth')return 'Google Sheets needs you to sign in again: claude.ai Settings → Connectors.';
+  if(c==='not_in_manifest'||c==='approval_required')return 'This board needs your OK to read the Hotel tracker sheet. Reload and press Allow.';
+  if(c==='selection_required')return 'Pick which Google Sheets connector to use in the prompt, then reload.';
+  return 'Could not read the sheet right now ('+(c||'error')+'). It retries by itself.'}
+const valuesOf=r=>{const p=r&&r.payload;return (p&&(p.values||(p.content&&p.content.values)))||[]};
+
+function renderReqs(){
+  const last=reqs.slice(-6).reverse();
+  $('reqs').innerHTML=last.length?last.map(r=>'<li><span class="n">'+esc(r[0])+'</span> · '+esc(r[1])+' · '+esc(r[2])+' · '+esc(r[3]||1)+' night(s) · <b style="color:'+(/done/i.test(r[4])?'var(--dn)':/fail/i.test(r[4])?'var(--up)':'var(--amb)')+'">'+esc(r[4]||'pending')+'</b>'+(r[6]?' · '+esc(r[6]):'')+'</li>').join(''):'<li>None yet.</li>';
+  const busy=reqs.some(r=>/pending|checking/i.test(r[4]||''));
+  $('refresh').disabled=busy;$('refresh').textContent=busy?'Checking…':'↻ Refresh prices';
+}
+
+function boot(){
+  $('nights').value=S.nights;$('mode').value=S.mode;$('dates').value=S.dates;$('fx').value=S.fx;
+  setInterval(()=>{$('clock').textContent=new Date().toLocaleString('en-US',{weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})},1000);
+  $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.region=b.dataset.r;S.area='All';store.region=S.region;save();render()});
+  $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.area=b.dataset.a;render()});
+  $('nights').addEventListener('input',e=>{S.nights=Math.max(1,parseInt(e.target.value)||1);store.nights=S.nights;save();render()});
+  $('mode').addEventListener('change',e=>{S.mode=e.target.value;store.mode=S.mode;save();render()});
+  $('dates').addEventListener('change',e=>{S.dates=e.target.value;store.dates=S.dates;save();render()});
+  $('fx').addEventListener('input',e=>{S.fx=num(e.target.value)||150;store.fx=S.fx;save();prices=parsePrices(rawPrices);render()});
+  $('q').addEventListener('input',e=>{S.q=e.target.value;render()});
+  $('rows').addEventListener('click',e=>{if(e.target.closest('a'))return;const tr=e.target.closest('tr.row');if(tr)openDetail(tr.dataset.k)});
+  $('rows').addEventListener('keydown',e=>{const tr=e.target.closest('tr.row');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDetail(tr.dataset.k)}});
+  $('dClose').onclick=()=>$('dDetail').close();
+  $('refresh').onclick=()=>{
+    const opts=['ALL',...new Set(hotels.map(h=>h.region))].map(r=>'<option value="'+esc(r)+'">'+(r==='ALL'?'All tracked hotels':'All in '+esc(r))+'</option>').join('')+hotels.filter(h=>!/^no/i.test(h.track)).map(h=>'<option value="'+esc(h.name)+'">'+esc(h.name)+'</option>').join('');
+    $('rWhat').innerHTML=opts;$('rWhat').value=S.region==='All'?'ALL':S.region;
+    if(!$('rDate').value)$('rDate').value=addDays(today(),28);$('rNights').value=S.nights;$('dRefresh').showModal()};
+  $('rCancel').onclick=()=>$('dRefresh').close();
+  $('rGo').onclick=sendRefresh;
+  $('manage').onclick=()=>{renderHotels();$('dHotels').showModal()};
+  $('hClose').onclick=()=>$('dHotels').close();
+  $('hForm').addEventListener('submit',addHotel);
+  $('hRows').addEventListener('change',toggleTrack);
+  render();
+  (self.claude?self.claude.use('mcp'):Promise.resolve(null)).then(m=>{mcp=m;if(!m){status('This view cannot reach your Google Sheet. Open the board on claude.ai while signed in.',true);$('fresh').textContent='Offline';return}start()});
+}
+let rawPrices=[];
+function start(){
+  mcp.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:"'Hotel prices'!A5:L"},ev=>{
+    if(ev.type==='error'){const c=ev.error.code;if(['needs_reauth','server_not_connected','not_in_manifest','blocked_by_policy','approval_required'].includes(c)){prices=[];render()}status(errText(ev.error),true);return}
+    status('');rawPrices=valuesOf(ev.result);prices=parsePrices(rawPrices);
+    const t=ev.result.cache?new Date(ev.result.cache.storedAt):new Date();$('fresh').textContent='Prices read '+t.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})+' · '+prices.length+' checks saved';render()},{refetchInterval:60000});
+  mcp.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'Hotels!A2:H'},ev=>{
+    if(ev.type==='error')return;
+    hotels=valuesOf(ev.result).filter(r=>r[0]).map((r,i)=>({row:i+2,name:r[0],region:r[1]||'Other',area:r[2]||'',brand:r[3]||guessBrand(r[0]),code:(r[4]||'').trim(),program:r[5]||'',track:r[6]||'Yes'}));render();if($('dHotels').open)renderHotels()},{refetchInterval:120000});
+  mcp.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:"'Board requests'!A2:G"},ev=>{if(ev.type==='error')return;reqs=valuesOf(ev.result).filter(r=>r[0]);renderReqs()},{refetchInterval:30000});
+}
+async function sendRefresh(){
+  const what=$('rWhat').value,date=$('rDate').value,n=Math.max(1,parseInt($('rNights').value)||1);
+  if(!date){$('rDate').focus();return}
+  $('rGo').disabled=true;
+  const stamp=new Date().toLocaleString('sv-SE').slice(0,16);
+  try{
+    await mcp.callTool(GS,'append_values',{spreadsheetId:SHEET,range:"'Board requests'!A1",values:[[stamp,what,date,n,'pending','','']]});
+    reqs.push([stamp,what,date,n,'pending']);renderReqs();
+  }catch(e){status('Could not save the request: '+errText(e),true);$('rGo').disabled=false;return}
+  try{await mcp.callTool(CCR,'fire_trigger',{trigger_id:TRIGGER});status('Sent. Claude is checking Hilton.com now. New prices appear here in a few minutes.')}
+  catch(e){status('Request saved, but Claude could not be started from here ('+(e.code||'error')+'). It will be picked up by the next price check, or ask Claude in the project to run "Hotel ticker refresh".',true)}
+  $('rGo').disabled=false;$('dRefresh').close();
+  mcp.invalidate(GS,'get_values').catch(()=>{});
+}
+function renderHotels(){
+  $('hRows').innerHTML=hotels.map(h=>'<tr><td class="hn">'+esc(h.name)+'</td><td>'+esc(h.region)+'</td><td>'+esc(h.area)+'</td><td>'+esc(h.brand)+'</td><td class="n">'+esc(h.code||'–')+'</td><td><input type="checkbox" aria-label="Track '+esc(h.name)+'" data-row="'+h.row+'" '+(/^no/i.test(h.track)?'':'checked')+' style="width:22px;min-height:22px"></td></tr>').join('');
+  $('regionList').innerHTML=[...new Set(hotels.map(h=>h.region))].map(r=>'<option value="'+esc(r)+'">').join('');
+  $('brandList').innerHTML=[...new Set(hotels.map(h=>h.brand))].map(r=>'<option value="'+esc(r)+'">').join('');
+}
+async function toggleTrack(e){
+  const cb=e.target;if(!cb.dataset.row||!mcp)return;cb.disabled=true;
+  try{await mcp.callTool(GS,'update_values',{spreadsheetId:SHEET,range:'Hotels!G'+cb.dataset.row,values:[[cb.checked?'Yes':'No']]});const h=hotels.find(x=>x.row==cb.dataset.row);if(h)h.track=cb.checked?'Yes':'No';render()}
+  catch(err){cb.checked=!cb.checked;status('Could not change the hotel list: '+errText(err),true)}
+  cb.disabled=false;
+}
+async function addHotel(e){
+  e.preventDefault();if(!mcp)return;
+  const v=['hName','hRegion','hArea','hBrand','hCode'].map(id=>$(id).value.trim());
+  if(!v[0]||!v[1])return;
+  try{await mcp.callTool(GS,'append_values',{spreadsheetId:SHEET,range:'Hotels!A1',values:[[v[0],v[1],v[2],v[3]||guessBrand(v[0]),v[4].toUpperCase(),'Hilton Honors','Yes','Added from the board']]});
+    hotels.push({row:hotels.length+2,name:v[0],region:v[1],area:v[2],brand:v[3]||guessBrand(v[0]),code:v[4].toUpperCase(),track:'Yes'});
+    $('hForm').reset();renderHotels();render();status('Added '+v[0]+'. Press Refresh prices to get its first price.')}
+  catch(err){status('Could not add the hotel: '+errText(err),true)}
+}
+boot();
+}
+</script>
+</body>
+</html>
