@@ -236,7 +236,7 @@ function render(){
     if(h.region!==grp){grp=h.region;const cnt=new Set(sorted.filter(x=>x.h.region===grp).map(x=>x.h.name)).size;html+='<tr class="grp"><td colspan="9">'+esc(grp)+'<small>'+cnt+(cnt===1?' hotel':' hotels')+'</small></td></tr>'}
     const go='<a class="go" href="'+esc(link(h,list?list[0].stay:null,S.nights))+'" target="_blank" rel="noopener" title="Open on Hilton.com">↗</a>';
     const name='<td class="hn">'+esc(h.name)+go+'<small>'+esc([h.brand,h.area].filter(Boolean).join(' · '))+'</small></td>';
-    if(!list){html+='<tr>'+name+'<td colspan="8" class="flat">No price yet. Press Refresh prices to check it.</td></tr>';continue}
+    if(!list){html+='<tr>'+name+'<td colspan="8" class="flat">'+(mcp?'No price yet. Press Refresh prices to check it.':'No price yet.')+'</td></tr>';continue}
     const now=list[list.length-1], prev=[...list].slice(0,-1).reverse().find(p=>cash(p)!=null||p.pts!=null);
     const key=esc(now.hotel+'|'+now.stay+'|'+now.nights);
     const stay='<td>'+esc(dayName(now.stay))+(now.nights>1?' <small class="flat">'+now.nights+'n</small>':'')+'</td>';
@@ -331,9 +331,25 @@ function boot(){
   $('hForm').addEventListener('submit',addHotel);
   $('hRows').addEventListener('change',toggleTrack);
   render();
-  (self.claude?self.claude.use('mcp'):Promise.resolve(null)).then(m=>{mcp=m;if(!m){status('This view cannot reach your Google Sheet. Open the board on claude.ai while signed in.',true);$('fresh').textContent='Offline';return}start()});
+  (self.claude?self.claude.use('mcp'):Promise.resolve(null)).then(m=>{mcp=m;if(!m){startFromFile();return}start()});
 }
 let rawPrices=[];
+const parseHotels=rows=>rows.filter(r=>r[0]).map((r,i)=>({row:i+2,name:r[0],region:r[1]||'Other',area:r[2]||'',brand:r[3]||guessBrand(r[0]),code:(r[4]||'').trim(),program:r[5]||'',track:r[6]||'Yes'}));
+// Outside claude.ai (for example GitHub Pages): read the saved copy in data/board.json. View only.
+async function startFromFile(){
+  $('refresh').hidden=true;$('hForm').style.display='none';
+  $('fresh').textContent='Loading saved prices…';
+  try{
+    const r=await fetch('data/board.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    rawPrices=d.prices||[];prices=parsePrices(rawPrices);hotels=parseHotels(d.hotels||[]);
+    const t=d.updated?new Date(d.updated):null;
+    $('fresh').textContent='View only · saved copy from '+(t?t.toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'?')+' · '+prices.length+' checks';
+    render();
+    $('hRows').addEventListener('click',e=>{if(e.target.matches('input'))e.preventDefault()});
+  }catch(e){status('Could not load the saved prices ('+e.message+'). Try again later.',true);$('fresh').textContent='Offline'}
+}
 function start(){
   mcp.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:"'Hotel prices'!A5:L"},ev=>{
     if(ev.type==='error'){const c=ev.error.code;if(['needs_reauth','server_not_connected','not_in_manifest','blocked_by_policy','approval_required'].includes(c)){prices=[];render()}status(errText(ev.error),true);return}
@@ -341,7 +357,7 @@ function start(){
     const t=ev.result.cache?new Date(ev.result.cache.storedAt):new Date();$('fresh').textContent='Prices read '+t.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})+' · '+prices.length+' checks saved';render()},{refetchInterval:60000});
   mcp.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'Hotels!A2:H'},ev=>{
     if(ev.type==='error')return;
-    hotels=valuesOf(ev.result).filter(r=>r[0]).map((r,i)=>({row:i+2,name:r[0],region:r[1]||'Other',area:r[2]||'',brand:r[3]||guessBrand(r[0]),code:(r[4]||'').trim(),program:r[5]||'',track:r[6]||'Yes'}));render();if($('dHotels').open)renderHotels()},{refetchInterval:120000});
+    hotels=parseHotels(valuesOf(ev.result));render();if($('dHotels').open)renderHotels()},{refetchInterval:120000});
   mcp.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:"'Board requests'!A2:G"},ev=>{if(ev.type==='error')return;reqs=valuesOf(ev.result).filter(r=>r[0]);renderReqs()},{refetchInterval:30000});
 }
 async function sendRefresh(){

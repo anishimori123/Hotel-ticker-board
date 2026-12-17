@@ -1,0 +1,290 @@
+{
+ "_about": "Copy of the Hotel tracker Google Sheet for the GitHub Pages board. 'prices' = rows of tab 'Hotel prices' from row 5 (columns A to L). 'hotels' = rows of tab 'Hotels' from row 2 (columns A to H). Claude rewrites this file after each price check.",
+ "updated": "2026-12-17T21:05:00Z",
+ "prices": [
+  [
+   "2026-12-15",
+   "2027-01-13",
+   "Wed",
+   "Embassy Suites La Quinta",
+   "62,000",
+   "$250",
+   "$200",
+   "0.40",
+   "No"
+  ],
+  [
+   "2026-12-15",
+   "2027-01-16",
+   "Sat",
+   "Embassy Suites La Quinta",
+   "",
+   "",
+   "",
+   "",
+   "Yes",
+   "No rooms on Hilton.com"
+  ],
+  [
+   "2026-12-15",
+   "2027-01-13",
+   "Wed",
+   "HGV MarBrisa Carlsbad",
+   "",
+   "$174",
+   "$161",
+   "",
+   "No",
+   "Hilton.com shows no Honors points price here (HGV resort)"
+  ],
+  [
+   "2026-12-15",
+   "2027-01-16",
+   "Sat",
+   "HGV MarBrisa Carlsbad",
+   "",
+   "",
+   "",
+   "",
+   "Yes",
+   "Possibly a 2-night weekend minimum"
+  ],
+  [
+   "2026-12-15",
+   "2027-01-13",
+   "Wed",
+   "Inn at the Pier Pismo Beach (Curio)",
+   "66,000",
+   "$249",
+   "$197",
+   "0.38",
+   "No"
+  ],
+  [
+   "2026-12-15",
+   "2027-01-16",
+   "Sat",
+   "Inn at the Pier Pismo Beach (Curio)",
+   "75,000",
+   "$349",
+   "$279",
+   "0.47",
+   "No"
+  ],
+  [
+   "2026-12-15",
+   "2027-01-13",
+   "Wed",
+   "Hilton Santa Barbara Beachfront Resort",
+   "",
+   "",
+   "",
+   "",
+   "Yes",
+   "No rooms on Hilton.com"
+  ],
+  [
+   "2026-12-15",
+   "2027-01-16",
+   "Sat",
+   "Hilton Santa Barbara Beachfront Resort",
+   "95,000",
+   "$439",
+   "$360",
+   "0.46",
+   "No"
+  ],
+  [
+   "2026-12-15",
+   "2027-01-13",
+   "Wed",
+   "Zachari Dunes on Mandalay Beach (Curio, Oxnard)",
+   "68,000",
+   "$261",
+   "$214",
+   "0.38",
+   "No",
+   "All-suite hotel. Cheapest points room is a 1-bedroom suite"
+  ],
+  [
+   "2026-12-15",
+   "2027-01-16",
+   "Sat",
+   "Zachari Dunes on Mandalay Beach (Curio, Oxnard)",
+   "70,000",
+   "$265",
+   "$219",
+   "0.38",
+   "No",
+   "All-suite hotel. Cheapest points room is a 1-bedroom suite"
+  ]
+ ],
+ "hotels": [
+  [
+   "Embassy Suites La Quinta",
+   "US West",
+   "California",
+   "Embassy Suites",
+   "LAQCAES",
+   "Hilton Honors",
+   "Yes"
+  ],
+  [
+   "HGV MarBrisa Carlsbad",
+   "US West",
+   "California",
+   "Hilton Grand Vacations",
+   "SANMBGV",
+   "Hilton Honors",
+   "Yes",
+   "Cash only on Hilton.com"
+  ],
+  [
+   "Inn at the Pier Pismo Beach (Curio)",
+   "US West",
+   "California",
+   "Curio Collection",
+   "SBPQQQQ",
+   "Hilton Honors",
+   "Yes"
+  ],
+  [
+   "Hilton Santa Barbara Beachfront Resort",
+   "US West",
+   "California",
+   "Hilton",
+   "SBAFPHH",
+   "Hilton Honors",
+   "Yes"
+  ],
+  [
+   "Zachari Dunes on Mandalay Beach (Curio, Oxnard)",
+   "US West",
+   "California",
+   "Curio Collection",
+   "SBAZDQQ",
+   "Hilton Honors",
+   "Yes"
+  ],
+  [
+   "Waldorf Astoria Las Vegas",
+   "US West",
+   "Las Vegas",
+   "Waldorf Astoria",
+   "",
+   "Hilton Honors",
+   "Yes",
+   "Starter pick. Code is filled in on the first check"
+  ],
+  [
+   "Conrad Las Vegas at Resorts World",
+   "US West",
+   "Las Vegas",
+   "Conrad",
+   "",
+   "Hilton Honors",
+   "Yes",
+   "Starter pick. Code is filled in on the first check"
+  ],
+  [
+   "Arizona Biltmore, A Waldorf Astoria Resort",
+   "US West",
+   "Arizona",
+   "Waldorf Astoria",
+   "",
+   "Hilton Honors",
+   "Yes",
+   "Starter pick. Code is filled in on the first check"
+  ],
+  [
+   "Embassy Suites by Hilton Scottsdale Resort",
+   "US West",
+   "Arizona",
+   "Embassy Suites",
+   "",
+   "Hilton Honors",
+   "Yes",
+   "Starter pick. Code is filled in on the first check"
+  ],
+  [
+   "Hilton Hawaiian Village Waikiki Beach Resort",
+   "Hawaii",
+   "Oahu",
+   "Hilton",
+   "HNLHVHH",
+   "Hilton Honors",
+   "Yes",
+   "Starter pick"
+  ],
+  [
+   "Hilton Waikoloa Village",
+   "Hawaii",
+   "Big Island",
+   "Hilton",
+   "",
+   "Hilton Honors",
+   "Yes",
+   "Starter pick. Code is filled in on the first check"
+  ],
+  [
+   "Grand Wailea, A Waldorf Astoria Resort",
+   "Hawaii",
+   "Maui",
+   "Waldorf Astoria",
+   "",
+   "Hilton Honors",
+   "Yes",
+   "Starter pick. Code is filled in on the first check"
+  ],
+  [
+   "Conrad Tokyo",
+   "Japan",
+   "Tokyo",
+   "Conrad",
+   "",
+   "Hilton Honors",
+   "Yes",
+   "Starter pick. Code is filled in on the first check"
+  ],
+  [
+   "Hilton Tokyo",
+   "Japan",
+   "Tokyo",
+   "Hilton",
+   "",
+   "Hilton Honors",
+   "Yes",
+   "Starter pick. Code is filled in on the first check"
+  ],
+  [
+   "Hilton Osaka",
+   "Japan",
+   "Osaka",
+   "Hilton",
+   "",
+   "Hilton Honors",
+   "Yes",
+   "Starter pick. Code is filled in on the first check"
+  ],
+  [
+   "Hilton Kyoto",
+   "Japan",
+   "Kyoto",
+   "Hilton",
+   "",
+   "Hilton Honors",
+   "Yes",
+   "Starter pick. Code is filled in on the first check"
+  ],
+  [
+   "Hilton Niseko Village",
+   "Japan",
+   "Hokkaido",
+   "Hilton",
+   "",
+   "Hilton Honors",
+   "Yes",
+   "Starter pick. Code is filled in on the first check"
+  ]
+ ]
+}

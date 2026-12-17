@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.2.0 — 2026-12-17, about 20 minutes
+
+**What changed**
+- The board now works without Claude. When it opens outside claude.ai (like the GitHub Pages link), it reads `data/board.json` instead of the Google Sheet.
+- Added `data/board.json`: a copy of the sheet's prices and hotel list.
+- Outside Claude the board is view only: the Refresh button and the "add hotel" form are hidden.
+- README: updated links table, added where the saved copy lives.
+
+**Why**
+- Atsu wanted to open the board without needing Claude. Claude keeps collecting prices for now and updates the data file after each check.
+
 ## v0.1.1 — 2026-12-17, about 10 minutes
 
 **What changed**
