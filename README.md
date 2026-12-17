@@ -1,6 +1,6 @@
 # Hotel ticker
 
-A trading-terminal style board for hotel prices. Hotels are grouped by region (US West, Hawaii, Japan) like stock exchanges. Each row shows cash price, points price and cents per point, with green ▼ when the price dropped since the last check and red ▲ when it went up.
+A trading-terminal style board for Hilton and Marriott hotel prices (read only, never books). Hotels are grouped by region (US West, Hawaii, Japan) like stock exchanges. Each row shows cash price, points price and cents per point, with green ▼ when the price dropped since the last check and red ▲ when it went up.
 
 ![Hotel ticker board](v0.1.0-board.png)
 

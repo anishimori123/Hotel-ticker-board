@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.3.0 — 2026-12-17, about 10 minutes (GitHub copy)
+
+**What changed**
+- Brought in the main board's v0.3.0: trading-terminal look, column header that stays at the top when you scroll, Marriott support (Marriott links and its own cents-per-point colors), right-click function menu, row flashes.
+- Kept the view-only mode for GitHub Pages: Refresh, Stop tracking, the refresh queue and the add-hotel form are hidden there.
+- `data/board.json` now includes the new Marriott hotel (Vespera Resort on Pismo Beach).
+
+**Why**
+- Atsu wanted the GitHub board to match the main board, with a fixed header and a Bloomberg-style feel.
+
 ## v0.2.0 — 2026-12-17, about 20 minutes
 
 **What changed**

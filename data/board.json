@@ -1,6 +1,6 @@
 {
  "_about": "Copy of the Hotel tracker Google Sheet for the GitHub Pages board. 'prices' = rows of tab 'Hotel prices' from row 5 (columns A to L). 'hotels' = rows of tab 'Hotels' from row 2 (columns A to H). Claude rewrites this file after each price check.",
- "updated": "2026-12-17T21:05:00Z",
+ "updated": "2026-12-17T21:10:00Z",
  "prices": [
   [
    "2026-12-15",
@@ -285,6 +285,16 @@
    "Hilton Honors",
    "Yes",
    "Starter pick. Code is filled in on the first check"
+  ],
+  [
+   "Vespera Resort on Pismo Beach, Autograph Collection",
+   "US West",
+   "California",
+   "Autograph Collection",
+   "",
+   "Marriott Bonvoy",
+   "Yes",
+   "Marriott pick from the Pismo search. Code is filled in on the first check"
   ]
  ]
 }
