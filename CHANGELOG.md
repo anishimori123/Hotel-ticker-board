@@ -7,6 +7,8 @@
 - Kept the view-only mode for GitHub Pages: Refresh, Stop tracking, the refresh queue and the add-hotel form are hidden there.
 - `data/board.json` now includes the new Marriott hotel (Vespera Resort on Pismo Beach).
 
+- Added a daily scheduled task (11:47 PM Pacific) that copies the sheet into `data/board.json`, so prices from any Refresh reach the GitHub board within a day.
+
 **Why**
 - Atsu wanted the GitHub board to match the main board, with a fixed header and a Bloomberg-style feel.
 
