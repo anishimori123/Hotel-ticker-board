@@ -10,7 +10,15 @@ A trading-terminal style board for hotel prices. Hotels are grouped by region (U
 | **GitHub Pages board (no Claude needed):** https://anishimori123.github.io/Hotel-ticker-board/ | View only. Shows the saved prices, history, charts and brand averages from `data/board.json`. Opens on any phone or PC, no sign in. No Refresh button and no hotel editing. |
 | **Code:** https://github.com/anishimori123/Hotel-ticker-board | The board's code, this README and the changelog. |
 
-## How it works
+## Design (how the system is built)
+
+The system is planned like a stock market "ticker plant": collectors read prices, a normalizer turns them into one standard **quote**, an append only history keeps every quote forever, a request queue runs checks one at a time, and the board shows the result.
+
+- [docs/DESIGN.md](docs/DESIGN.md): the parts, the quote format (with room types), the rules (read only, polite pace), data sources and APIs, and what is possible for running missed checks when the Claude app opens.
+- [docs/MIGRATION-v1.md](docs/MIGRATION-v1.md): how the Google Sheet moves to the clean `quotes` and `hotel_master` tabs without losing history.
+- `tools/migrate_v1.py` turns old rows into quotes. Test it with `python -m unittest discover -s tests` (success looks like `OK`).
+
+## How it works today
 
 | Part | Where it lives | What it does |
 |---|---|---|

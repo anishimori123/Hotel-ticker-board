@@ -4,6 +4,14 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.9.0 · 2026-12-17 · about 60 min
+**Added**
+- `docs/DESIGN.md`: the price plant design. Parts (collector, normalizer, hotel master list, append only history, request queue, one board, monitor), the standard quote record, room types with a preferred room per hotel, the rules, a check of APIs and paid backups, and what the Claude desktop app can do for missed checks.
+- `docs/MIGRATION-v1.md`: a 3 phase plan to move the sheet to clean tables without losing history, with how to undo each phase.
+- `tools/migrate_v1.py` and `tests/test_migrate_v1.py` (9 tests): turn old rows into clean quotes.
+**Changed:** nothing on the board. New board features are paused until the data foundation is done.
+**Why:** Atsu asked to plan the system like professional engineers, like a real ticker plant, and asked for points per room type with the bigger room as default.
+
 ## v0.8.0 · 2026-12-17 · about 35 min
 **Changed**
 - Click a day on the mini calendar to show prices for a stay starting that day. The Nights box sets how many nights (1 = Sat Jan 16 to Sun Jan 17). The bar says how many hotels have that exact stay saved, which other stay lengths are saved, and has a "Check this stay now" button. Back, ✕, Esc or Backspace returns to the full list.
