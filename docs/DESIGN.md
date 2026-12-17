@@ -30,6 +30,7 @@ Rules that every part must follow:
 | **Read only.** Never book, hold, change or cancel anything. Never press Book, Reserve or Continue. Never type a password or card number. | Atsu's rule. |
 | **Polite pace.** One page at a time, in one tab, about 30 to 45 seconds apart. | Hilton.com showed error pages on Dec 17 when pages loaded quickly. |
 | **Stop on a block.** If a site shows an error, "access denied" or a robot check, stop that site, wait about 10 minutes, try one page, and stop for the day if it fails again. Never solve or get around a robot check. | Respect the site's limits. Working around them could get Atsu's account in trouble. |
+| **Daily page budget per site.** At most **20 Hilton.com** and **30 Marriott.com** page loads per day (a starting guess, tuned from the `quotes` log). When a site blocks us twice in a day, stop that site **until tomorrow** and mark the rest of the job `paused`. It resumes by itself the next day. | On Dec 17 Hilton.com kept refusing pages (403) even at a slow pace, after about two full sweeps (40 or more pages) that day. A pause between pages is not enough; the total per day matters too. |
 | **History is never overwritten.** A correction is a new row, not an edit. | The history is the whole point. |
 | **Private stays private.** Point balances stay in Atsu's browser only. Nothing private goes in the public repo. | The repo and the GitHub board are public. |
 | **Free first.** Anything that costs money is marked clearly and is optional. | Atsu's rule. |
@@ -215,6 +216,10 @@ everything then to avoid the delay"):
   catch-up runs after the PC was off.
 - Small on demand jobs go ahead of a waiting full sweep, so a quick check never
   waits an hour behind it.
+- The daily page budget (section 1) is shared by all jobs. With 20 Hilton pages
+  a day, the weekly full sweep (17 Hilton hotels × 2 stays = 34 pages) is spread
+  over two days: the Wednesday stay on Tuesday, the Saturday stay on Wednesday.
+  The ETA counts the budget, so a job that must wait for tomorrow says so.
 
 ## 6. Running checks when the Claude app opens
 

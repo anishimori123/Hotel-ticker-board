@@ -5,7 +5,7 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
 ## v0.9.1 · 2026-12-17 · about 10 min
-- Design: on demand checks start with no hotels picked (Atsu usually picks 2 to 5), full sweeps are for the weekly check only, and small jobs go first. Added what Hilton and Marriott room pages really show. **Why:** Atsu's note about delays, and what the price check saw today.
+- Design: on demand checks start with no hotels picked (Atsu usually picks 2 to 5), full sweeps are for the weekly check only, and small jobs go first. Added what Hilton and Marriott room pages really show. Added a daily page budget per site (20 Hilton, 30 Marriott) and "stop until tomorrow" after two blocks; the weekly sweep is spread over two days. **Why:** Atsu's note about delays, and Hilton.com refusing pages on Dec 17 even at a slow pace.
 
 ## v0.9.0 · 2026-12-17 · about 60 min
 **Added**
