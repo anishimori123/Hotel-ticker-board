@@ -39,7 +39,10 @@ def cell(row, i):
 def number(text):
     """'$1,023' -> 1023.0, '¥95,738' -> 95738.0, '' -> None."""
     t = re.sub(r"[^\d.]", "", text or "")
-    return float(t) if t else None
+    if not t:
+        return None
+    value = float(t)
+    return int(value) if value.is_integer() else value
 
 
 def currency_of(raw_currency, *cash_texts):
@@ -137,7 +140,7 @@ def migrate_prices(price_rows, hotels_by_name, first_sheet_row=5):
             "cash_flex_per_night": flex,
             "cash_low_per_night": low,
             "currency": currency_of(cell(r, 11), cell(r, 5), cell(r, 6)),
-            "fee_per_night": float(fee.group(1)) if fee else None,
+            "fee_per_night": int(fee.group(1)) if fee else None,
             "cash_includes_fee": "Yes" if fee else "No",
             "notes": notes,
             "run_id": "legacy",

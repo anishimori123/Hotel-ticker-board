@@ -4,6 +4,18 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.9.3 · 2026-12-17 · about 25 min
+- Phase A of the migration done: new tabs `quotes` (43 rows, all history) and `hotel_master` (18 hotels) in the Hotel tracker sheet. Old tabs untouched.
+- `docs/COLLECTOR-SPEC.md`: exactly how a price check saves one row per room type, with the new rules.
+- Migration script writes whole numbers without ".0".
+**Why:** the data foundation from the design, and room types for the expand function Atsu asked for.
+
+## v0.9.2 · 2026-12-17 · about 30 min
+- Incident review of Hilton.com refusing our pages today, including what Hilton's and Marriott's site rules say about automated checks. New rules in the design: never signed in, stop for the day on the first refusal, log every refusal, no probing. **Why:** Atsu asked to understand Hilton's behavior and learn the lesson.
+
+## v0.9.1 · 2026-12-17 · about 10 min
+- Design: on demand checks start with no hotels picked (Atsu usually picks 2 to 5), full sweeps are for the weekly check only, and small jobs go first. Added what Hilton and Marriott room pages really show. Added a daily page budget per site (20 Hilton, 30 Marriott) and "stop until tomorrow" after two blocks; the weekly sweep is spread over two days. Added a fair test of the built-in browser against Chrome with Claude in Chrome (section 6a). **Why:** Atsu's note about delays, and Hilton.com refusing pages on Dec 17 even at a slow pace.
+
 ## v0.9.0 · 2026-12-17 · about 60 min
 **Added**
 - `docs/DESIGN.md`: the price plant design. Parts (collector, normalizer, hotel master list, append only history, request queue, one board, monitor), the standard quote record, room types with Atsu's preferred room rule (suite with a living room first, then the next biggest room), every room type saved, an expand/collapse design for room types on the board, the rules, a check of APIs and paid backups, and what the Claude desktop app can do for missed checks.

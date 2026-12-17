@@ -30,6 +30,9 @@ Rules that every part must follow:
 | **Read only.** Never book, hold, change or cancel anything. Never press Book, Reserve or Continue. Never type a password or card number. | Atsu's rule. |
 | **Polite pace.** One page at a time, in one tab, about 30 to 45 seconds apart. | Hilton.com showed error pages on Dec 17 when pages loaded quickly. |
 | **Stop on a block.** If a site shows an error, "access denied" or a robot check, stop that site, wait about 10 minutes, try one page, and stop for the day if it fails again. Never solve or get around a robot check. | Respect the site's limits. Working around them could get Atsu's account in trouble. |
+| **Daily page budget per site.** At most **20 Hilton.com** and **30 Marriott.com** page loads per day (a starting guess, tuned from the `quotes` log). On the **first** refusal from a site (403, 429, an error page or a robot check), stop that site **until tomorrow** and mark the rest of the job `paused`. It resumes by itself the next day. | On Dec 17 Hilton.com kept refusing pages (403) even at a slow pace, after about two full sweeps (40 or more pages) that day. A pause between pages is not enough; the total per day matters too. |
+| **Never signed in.** Collectors never run while signed in to Hilton Honors or Marriott Bonvoy. | Keeps Atsu's points accounts apart from automated checks. See [the Dec 17 incident review](incidents/2026-12-17-hilton-refusals.md). |
+| **Log every refusal.** A refused page becomes a quote row with `status = blocked` and the error code in `notes`. No one probes for limits on purpose. | Real limits are learned from normal use over time. |
 | **History is never overwritten.** A correction is a new row, not an edit. | The history is the whole point. |
 | **Private stays private.** Point balances stay in Atsu's browser only. Nothing private goes in the public repo. | The repo and the GitHub board are public. |
 | **Free first.** Anything that costs money is marked clearly and is optional. | Atsu's rule. |
@@ -138,6 +141,22 @@ show those types of room"):
   with points, cash, cents per point and size. Atsu's room is highlighted.
 - Expanded rows are remembered in the browser, like the column layout.
 
+**What the pages show** (seen by the price check on Dec 17):
+
+- Hilton.com, room page with points on: after 6 to 8 seconds the page says
+  "N rooms found" and lists every room type, suites included, each with "Pay
+  with Points: X for first night", "Flexible Rate $Y" and "More Rates From $Z".
+  No click needed. Points are for the first night only; cash is the average per
+  night. HGV resorts show no points. Japan hotels show yen.
+- Marriott.com: the room list shows "Rates from X Points / Stay" for each room
+  type, and cash with the resort fee included. The flexible rate for a room
+  needs a "View Rates" click on the same page, so for Marriott we save the
+  lowest cash per room type and leave flexible blank unless it is shown.
+- Room size: not in the list text. It is in each room's details, if shown. The
+  collector reads it when it is on the page and leaves `room_sqft` blank
+  otherwise, and the preferred room rule then falls back to the name order in
+  step 3 above.
+
 **Cost in page loads: none extra.** On Hilton.com the room page we already open
 (with "use points" on) lists every room type with its points and cash price.
 On Marriott.com the two pages we already open (points, then cash) also list
@@ -188,6 +207,22 @@ The collector takes the oldest `pending` job, sets it to `running`, and updates
 `done` and `eta` after every hotel (ETA = hotels left × average seconds per
 hotel so far). A job left `running` for more than 2 hours is shown as stuck.
 
+Job size (Atsu, Dec 17: "it probably best to just choose 2~5 hotel instead of
+everything then to avoid the delay"):
+
+- **On demand** (the board's Refresh box): starts with **no hotels picked**, not
+  "All". Atsu ticks 2 to 5 hotels. At about 1 minute per hotel at the polite
+  pace, that is done in 2 to 6 minutes. Picking more than 5 shows the ETA and a
+  note that the full sweep is the weekly check's job.
+- **Full sweep** (every tracked hotel): only the scheduled weekly check, and
+  catch-up runs after the PC was off.
+- Small on demand jobs go ahead of a waiting full sweep, so a quick check never
+  waits an hour behind it.
+- The daily page budget (section 1) is shared by all jobs. With 20 Hilton pages
+  a day, the weekly full sweep (17 Hilton hotels × 2 stays = 34 pages) is spread
+  over two days: the Wednesday stay on Tuesday, the Saturday stay on Wednesday.
+  The ETA counts the budget, so a job that must wait for tomorrow says so.
+
 ## 6. Running checks when the Claude app opens
 
 Atsu asked that missed checks run by themselves when the Claude app opens. What
@@ -215,6 +250,29 @@ Plan: in step 3, create one local task, "hotel-price-collector", that runs
 hourly and works through the `jobs` queue. With an empty queue it stops at
 once. The weekly check becomes a job that a small cloud task adds to the queue
 on Tuesdays, so even a week with the PC off is caught up on the next open.
+
+## 6a. Which browser the collector uses (test in step 3)
+
+Two choices, both on Atsu's PC:
+
+| | Built-in browser of the Claude desktop app (today) | Atsu's own Chrome, through the Claude in Chrome extension |
+|---|---|---|
+| Cost | Free with the plan | Free with any paid Claude plan ([Claude in Chrome](https://claude.com/changelog/claude-in-chrome-generally-available)). Needs the extension installed in Chrome. |
+| Sign-in | Its own separate profile, signed out | Atsu's real Chrome, where they are probably signed in to Hilton and Marriott. The "never signed in" rule means this needs a separate Chrome profile that is signed out. |
+| Seen so far | Hilton.com refused pages (403) on Dec 17 after about 40 pages that day | Not tried. Hilton's service desk once told Atsu Chrome works better than Edge. |
+
+Honest note: the Dec 17 block most likely came from how many pages we loaded
+that day, not from which browser. Changing browsers is **not** a way around a
+block, and nobody retries Hilton through another browser on a day it asks us
+to back off.
+
+The fair test, on a normal day with the budget unused:
+
+1. Day 1: built-in browser, the same 5 Hilton hotels, one stay, 45 seconds apart.
+2. Day 2: Chrome with the extension, the same 5 hotels and stay, same pace.
+3. Compare: pages that loaded fully, seconds until the room list showed, any
+   error page, and whether every room type and points price was readable.
+4. Keep the better one as the collector's browser. Write the result here.
 
 ## 7. Data sources and APIs (checked 2026-12-17)
 

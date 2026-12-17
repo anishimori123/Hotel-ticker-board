@@ -1,6 +1,6 @@
 # Migration v1: clean history table and hotel master list
 
-Status: **Phase A ready, Phases B and C wait for Atsu's OK** · 2026-12-17
+Status: **Phase A done (2026-12-17, 3:20 PM Pacific)**. Phase B: collectors follow [COLLECTOR-SPEC.md](COLLECTOR-SPEC.md). Phase C: board switch in progress.
 
 Goal: move from today's three mixed tabs to the clean tables in
 [DESIGN.md](DESIGN.md), **without losing one row of history** and without
@@ -21,7 +21,12 @@ breaking the board or the scheduled checks while we do it.
 
 ## The plan, in 3 phases
 
-### Phase A: add the new tabs next to the old ones (safe, no OK needed)
+### Phase A: add the new tabs next to the old ones (done)
+
+Result: `hotel_master` has 18 hotels, `quotes` has 43 rows, one for each old row
+5 to 47 with no gaps, no `UNKNOWN-` hotels. Status counts: 34 ok, 5 sold out,
+4 cash only. Old tabs untouched.
+
 
 1. Add two new tabs to the **Hotel tracker** sheet: `quotes` and `hotel_master`.
 2. Fill `hotel_master` from `Hotels` and fill `quotes` from `Hotel prices` with
