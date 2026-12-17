@@ -50,6 +50,20 @@ label.f input{width:70px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{position:sticky;top:0;z-index:2;background:#111;color:var(--amb);font-weight:600;text-align:right;padding:6px 8px;border-bottom:1px solid var(--amb);white-space:nowrap;font-size:12px}
 th.l,td.l{text-align:left}
+#board{table-layout:fixed}
+td{overflow:hidden;text-overflow:ellipsis}
+td.k-nm small{color:var(--dim);margin-left:6px;font-size:12px}
+td.k-nm{color:#d8d8d8;font-family:"IBM Plex Sans Condensed",sans-serif}
+td.k-sym{color:var(--amb);font-weight:600}td.k-sym a{color:var(--amb);text-decoration:none;border-bottom:1px dotted #6a4a10}
+th{cursor:grab;user-select:none;overflow:hidden;text-overflow:ellipsis}
+th .rz{position:absolute;right:0;top:0;bottom:0;width:9px;cursor:col-resize;border-right:2px solid #3a2a0a}
+th .rz:hover,th .rz.on{border-right-color:var(--amb)}
+th.drop{box-shadow:inset 3px 0 0 var(--cyan)}
+th.dragging{opacity:.4}
+.colrow{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.colrow span{flex:1}
+.colrow button{min-height:36px;min-width:44px}
+button[disabled]{opacity:.35;cursor:default}
 td{padding:4px 8px;border-bottom:1px solid #121212;text-align:right;white-space:nowrap}
 tbody tr.row:nth-child(even) td{background:#070707}
 tr.row{cursor:pointer}
@@ -105,6 +119,7 @@ footer b{color:var(--amb)}
   <h1>HOTEL TICKER</h1>
   <div class="meta"><span id="clock"></span> · <span id="fresh">Loading prices…</span></div>
   <div class="grow"></div>
+  <button id="colsBtn" type="button">Columns</button>
   <button id="manage" type="button">Hotels list</button>
   <button id="refresh" type="button">↻ Refresh prices</button>
 </header>
@@ -122,7 +137,7 @@ footer b{color:var(--amb)}
   </div>
   <p class="note" id="legend">Green ▼ = cheaper than the last check, red ▲ = more expensive. Cents per point (¢/pt) = cash ÷ points × 100. Hilton: red under 0.4 (pay cash), amber 0.4 to 0.5, green 0.5 and up. Marriott points are worth more each, so Marriott: red under 0.6, amber 0.6 to 0.8, green 0.8 and up. Whole stay counts the 5th night free on points (both Hilton and Marriott). Cash is before tax.</p>
   <div id="boardWrap"><table id="board">
-    <thead><tr><th class="l">SYM</th><th class="l c-nm">HOTEL</th><th class="l">STAY</th><th>LAST $</th><th>NET CHG</th><th class="c-pc">%CHG</th><th>PTS</th><th class="c-pp">PTS CHG</th><th>¢/PT</th><th class="c-hl">HIGH</th><th class="c-hl">LOW</th><th class="c-tm">CHKD</th><th class="c-tr">TREND</th></tr></thead>
+    <thead><tr id="headRow"></tr></thead>
     <tbody id="rows"><tr><td colspan="13" class="flat l">Loading from your Hotel tracker sheet…</td></tr></tbody>
   </table></div>
   <section class="box">
@@ -171,6 +186,12 @@ footer b{color:var(--amb)}
   <div class="row-end"><a id="dLink" class="go" style="padding:0 14px;min-height:44px" target="_blank" rel="noopener">Open hotel site ↗</a><button type="button" id="dClose">Close</button></div>
 </div></dialog>
 
+<dialog id="dCols"><div class="in">
+  <h2>Columns</h2>
+  <p class="note">On the board you can drag a column title to move it, and drag its right edge to make it wider or narrower (double-click the edge to reset). Here you can also move columns with ▲ ▼ and hide the ones you don't need. Your layout is remembered in this browser.</p>
+  <div id="colList"></div>
+  <div class="row-end"><button type="button" id="colReset">Reset layout</button><button type="button" class="primary" id="colClose">Done</button></div>
+</div></dialog>
 <dialog id="dHotels" class="hot"><div class="in">
   <h2>Hotels list</h2>
   <p class="note">Turn a hotel on or off, or add a new one. The hotel code is optional: Claude finds it on the first check. You can also edit the Hotels tab in the sheet directly.</p>
@@ -202,7 +223,7 @@ const addDays=(iso,n)=>{const [y,m,d]=iso.split('-').map(Number);const t=new Dat
 const dayName=iso=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})};
 let store={};try{store=JSON.parse(localStorage.getItem('hotelTicker')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('hotelTicker',JSON.stringify(store))}catch(e){}};
-const S={region:store.region||'All',area:'All',nights:store.nights||1,mode:store.mode||'night',dates:store.dates||'latest',fx:store.fx||150,q:''};
+const S={cols:store.cols||null,w:store.w||{},hide:store.hide||[],region:store.region||'All',area:'All',nights:store.nights||1,mode:store.mode||'night',dates:store.dates||'latest',fx:store.fx||150,q:''};
 let hotels=[], prices=[], reqs=[], mcp=null;
 
 const hotelOf=name=>hotels.find(h=>h.name===name)||{name,region:'Other',area:'',brand:guessBrand(name),code:'',track:'Yes'};
@@ -260,6 +281,16 @@ function rowsFor(){
 
 const symOf=h=>h.code||h.name.replace(/[^A-Za-z ]/g,'').split(/\s+/).filter(w=>w&&!/^(by|on|at|the|a|of)$/i.test(w)).map(w=>w[0]).join('').toUpperCase().slice(0,6);
 let seen=new Map(), firstPaint=true;
+const COLS=[{id:'sym',t:'SYM',l:1,w:110},{id:'nm',t:'HOTEL',l:1,w:300,c:'c-nm'},{id:'stay',t:'STAY',l:1,w:110},{id:'last',t:'LAST $',w:85},{id:'net',t:'NET CHG',w:85},{id:'pc',t:'%CHG',w:80,c:'c-pc'},{id:'pts',t:'PTS',w:90},{id:'pp',t:'PTS CHG',w:90,c:'c-pp'},{id:'cpp',t:'¢/PT',w:70},{id:'hi',t:'HIGH',w:70,c:'c-hl'},{id:'lo',t:'LOW',w:70,c:'c-hl'},{id:'tm',t:'CHKD',w:70,c:'c-tm'},{id:'tr',t:'TREND',w:100,c:'c-tr'}];
+const colDef=id=>COLS.find(c=>c.id===id);
+function colOrder(){const o=(S.cols||[]).filter(colDef);for(const c of COLS)if(!o.includes(c.id))o.push(c.id);return o}
+function cellCls(d){return [d.l?'l':'',d.c||'','k-'+d.id].filter(Boolean).join(' ')}
+function rowHtml(cls,key,hk,C){
+  return '<tr class="'+cls+'" tabindex="0"'+(key?' data-k="'+key+'"':'')+' data-h="'+hk+'">'+colOrder().filter(id=>!S.hide.includes(id)).map(id=>'<td class="'+cellCls(colDef(id))+'">'+(C[id]??'')+'</td>').join('')+'</tr>';
+}
+function drawHead(){
+  $('headRow').innerHTML=colOrder().filter(id=>!S.hide.includes(id)).map(id=>{const d=colDef(id);return '<th class="'+cellCls(d)+'" draggable="true" data-c="'+id+'" style="width:'+(S.w[id]||d.w)+'px" title="Drag to move. Drag the right edge to resize.">'+d.t+'<span class="rz" data-c="'+id+'" aria-hidden="true"></span></th>'}).join('');
+}
 function regionStats(){
   const st=new Map();
   for(const list of series().values()){const now=list[list.length-1],h=hotelOf(now.hotel);if(/^no/i.test(h.track))continue;const c=cash(now);if(c==null)continue;const prev=list.slice(0,-1).reverse().find(p=>cash(p)!=null);
@@ -280,33 +311,32 @@ function render(){
   const sorted=rows.sort((a,b)=>ro(a.h.region)-ro(b.h.region)||a.h.area.localeCompare(b.h.area)||a.h.name.localeCompare(b.h.name));
   const flash=[];
   for(const {h,list} of sorted){
-    if(h.region!==grp){grp=h.region;const ar=[...new Set(sorted.filter(x=>x.h.region===grp).map(x=>x.h.area).filter(Boolean))];html+='<tr class="grp"><td colspan="13">▸ '+esc(grp.toUpperCase())+'<small>'+esc(ar.join(' · '))+'</small></td></tr>'}
-    const sym='<td class="l sym"><a href="'+esc(link(h,list?list[0].stay:null,S.nights))+'" target="_blank" rel="noopener" title="Open '+esc(h.name)+' on '+(isMar(h)?'Marriott':'Hilton')+'.com">'+esc(symOf(h))+' ↗</a></td>';
-    const nm='<td class="l nm c-nm" title="'+esc(h.name)+'">'+esc(h.name)+'<small>'+esc(h.brand)+'</small></td>';
+    if(h.region!==grp){grp=h.region;const ar=[...new Set(sorted.filter(x=>x.h.region===grp).map(x=>x.h.area).filter(Boolean))];html+='<tr class="grp"><td colspan="'+colOrder().filter(c=>!S.hide.includes(c)).length+'">▸ '+esc(grp.toUpperCase())+'<small>'+esc(ar.join(' · '))+'</small></td></tr>'}
     const hk=esc(h.name);
-    if(!list){html+='<tr class="row" tabindex="0" data-h="'+hk+'">'+sym+nm+'<td class="l flat" colspan="11">'+(mcp?'no quote · right-click ▸ Refresh':'no quote yet')+'</td></tr>';continue}
+    const C={sym:'<a href="'+esc(link(h,list?list[0].stay:null,S.nights))+'" target="_blank" rel="noopener" title="Open '+esc(h.name)+' on '+(isMar(h)?'Marriott':'Hilton')+'.com">'+esc(symOf(h))+' ↗</a>',
+      nm:'<span title="'+esc(h.name)+'">'+esc(h.name)+'</span><small>'+esc(h.brand)+'</small>'};
+    if(!list){C.last='<span class="flat" title="No price yet. Click the row or right-click ▸ Refresh">NO QUOTE</span>';html+=rowHtml('row',null,hk,C);continue}
     const now=list[list.length-1], prev=list.slice(0,-1).reverse().find(p=>cash(p)!=null||p.pts!=null);
     const k=now.hotel+'|'+now.stay+'|'+now.nights, key=esc(k);
-    const stay='<td class="l">'+esc(now.stay.slice(5).replace('-','/'))+' <span class="wd">'+esc((now.night||'').slice(0,3).toUpperCase())+'</span>'+(now.nights>1?' <span class="flat">'+now.nights+'N</span>':'')+'</td>';
+    C.stay=esc(now.stay.slice(5).replace('-','/'))+' <span class="wd">'+esc((now.night||'').slice(0,3).toUpperCase())+'</span>'+(now.nights>1?' <span class="flat">'+now.nights+'N</span>':'');
     const cs=list.map(cash).filter(x=>x!=null),hi=cs.length?Math.max(...cs):null,lo=cs.length?Math.min(...cs):null;
     const c=cash(now), cp=cppOf(now), pc=cash(prev);
     const sig=c+'|'+now.pts; const old=seen.get(k); seen.set(k,sig);
     let cls='row'; if(!firstPaint&&old!=null&&old!==sig&&c!=null&&pc!=null)cls+=c<pc?' fdn':' fup';
-    if(now.sold&&c==null&&!now.pts){html+='<tr class="'+cls+'" tabindex="0" data-k="'+key+'" data-h="'+hk+'">'+sym+nm+stay+'<td colspan="6" class="sold">SOLD OUT</td><td class="c-hl"></td><td class="c-hl"></td><td class="flat c-tm">'+esc(now.checked.slice(5))+'</td><td class="c-tr">'+spark(list)+'</td></tr>';continue}
-    const dif=c!=null&&pc!=null?c-pc:null;
-    const pct=dif!=null&&pc?dif/pc*100:null;
-    html+='<tr class="'+cls+'" tabindex="0" data-k="'+key+'" data-h="'+hk+'">'+sym+nm+stay+
-      '<td>'+(c==null?'<span class="flat">—</span>':fmt(stayVal(c)))+'</td>'+
-      '<td>'+chg(c,pc,false,0)+'</td>'+
-      '<td class="c-pc">'+(pct==null||Math.abs(pct)<0.005?'<span class="flat">0.00%</span>':'<span class="'+(pct<0?'dn':'up')+'">'+(pct>0?'+':'')+fmt(pct,2)+'%</span>')+'</td>'+
-      '<td>'+(now.pts?fmt(stayVal(now.pts,true)):'<span class="flat" title="No points price">CASH</span>')+'</td>'+
-      '<td class="c-pp">'+chg(now.pts,prev?.pts,true,0)+'</td>'+
-      '<td>'+(cp==null?'<span class="flat">—</span>':'<span class="cpp '+cppClass(cp,h)+'">'+fmt(cp,2)+'</span>')+'</td>'+
-      '<td class="c-hl">'+(hi==null?'':fmt(stayVal(hi)))+'</td><td class="c-hl">'+(lo==null?'':fmt(stayVal(lo)))+'</td>'+
-      '<td class="flat c-tm">'+esc(now.checked.slice(5))+'</td><td class="c-tr">'+spark(list)+'</td></tr>';
+    C.tm='<span class="flat">'+esc(now.checked.slice(5))+'</span>'; C.tr=spark(list);
+    if(now.sold&&c==null&&!now.pts){C.last='<span class="sold">SOLD OUT</span>';html+=rowHtml(cls,key,hk,C);continue}
+    const dif=c!=null&&pc!=null?c-pc:null, pct=dif!=null&&pc?dif/pc*100:null;
+    C.last=c==null?'<span class="flat">—</span>':fmt(stayVal(c));
+    C.net=chg(c,pc,false,0);
+    C.pc=pct==null||Math.abs(pct)<0.005?'<span class="flat">0.00%</span>':'<span class="'+(pct<0?'dn':'up')+'">'+(pct>0?'+':'')+fmt(pct,2)+'%</span>';
+    C.pts=now.pts?fmt(stayVal(now.pts,true)):'<span class="flat" title="No points price">CASH</span>';
+    C.pp=chg(now.pts,prev?.pts,true,0);
+    C.cpp=cp==null?'<span class="flat">—</span>':'<span class="cpp '+cppClass(cp,h)+'">'+fmt(cp,2)+'</span>';
+    C.hi=hi==null?'':fmt(stayVal(hi)); C.lo=lo==null?'':fmt(stayVal(lo));
+    html+=rowHtml(cls,key,hk,C);
   }
   if(prices.length)firstPaint=false;
-  $('rows').innerHTML=html||'<tr><td colspan="13" class="flat l">No hotels match. Try another region or clear the search.</td></tr>';
+  drawHead();$('rows').innerHTML=html||'<tr><td colspan="13" class="flat l">No hotels match. Try another region or clear the search.</td></tr>';
   $('foot').textContent=sorted.length+' quotes · '+(S.mode==='stay'?S.nights+'-night totals':'per night')+' · right-click a row for functions';
   renderTape(); renderBrands(rows);
 }
@@ -399,7 +429,7 @@ function boot(){
     const k=ctxRow.dataset.k,name=ctxRow.dataset.h,h=hotelOf(name),list=k?series().get(k):null,now=list?list[list.length-1]:null;
     const f=b.dataset.f;
     if(f==='gp'&&k)openDetail(k);
-    else if(f==='site'){const a=ctxRow.querySelector('.sym a');if(a)a.click()}
+    else if(f==='site'){const a=ctxRow.querySelector('.k-sym a');if(a)a.click()}
     else if(f==='ref')openRefresh(name,now?now.stay:null,now?now.nights:null);
     else if(f==='cmp'){S.q=name;$('q').value=name;S.dates='all';$('dates').value='all';render()}
     else if(f==='rgn'){S.region=h.region;S.area='All';render()}
@@ -413,6 +443,24 @@ function boot(){
   $('refresh').onclick=()=>openRefresh();
   $('rCancel').onclick=()=>$('dRefresh').close();
   $('rGo').onclick=sendRefresh;
+  const saveCols=()=>{store.cols=S.cols;store.w=S.w;store.hide=S.hide;save()};
+  const head=$('headRow');let dragId=null,rz=null;
+  head.addEventListener('dragstart',e=>{const th=e.target.closest('th');if(!th||rz){e.preventDefault();return}dragId=th.dataset.c;th.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(x){}});
+  head.addEventListener('dragover',e=>{const th=e.target.closest('th');if(!th||!dragId)return;e.preventDefault();head.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));th.classList.add('drop')});
+  head.addEventListener('dragleave',e=>{const th=e.target.closest('th');if(th)th.classList.remove('drop')});
+  head.addEventListener('drop',e=>{e.preventDefault();const th=e.target.closest('th');if(!th||!dragId||th.dataset.c===dragId)return;const o=colOrder().filter(c=>c!==dragId);o.splice(o.indexOf(th.dataset.c),0,dragId);S.cols=o;saveCols();render()});
+  head.addEventListener('dragend',()=>{dragId=null;head.querySelectorAll('.drop,.dragging').forEach(x=>x.classList.remove('drop','dragging'))});
+  head.addEventListener('pointerdown',e=>{const h=e.target.closest('.rz');if(!h)return;e.preventDefault();e.stopPropagation();const th=h.parentElement;rz={id:h.dataset.c,x:e.clientX,w:th.offsetWidth,th,h};h.classList.add('on');h.setPointerCapture(e.pointerId)});
+  head.addEventListener('pointermove',e=>{if(!rz)return;const w=Math.max(40,Math.min(700,rz.w+e.clientX-rz.x));rz.th.style.width=w+'px';S.w[rz.id]=w});
+  const endRz=()=>{if(!rz)return;rz.h.classList.remove('on');rz=null;saveCols()};
+  head.addEventListener('pointerup',endRz);head.addEventListener('pointercancel',endRz);
+  head.addEventListener('dblclick',e=>{const h=e.target.closest('.rz');if(!h)return;delete S.w[h.dataset.c];saveCols();render()});
+  const drawColList=()=>{const o=colOrder();$('colList').innerHTML=o.map((id,i)=>'<div class="colrow"><input type="checkbox" id="cv-'+id+'" data-c="'+id+'" '+(S.hide.includes(id)?'':'checked')+' style="width:22px;min-height:22px"'+(id==='sym'?' disabled':'')+'><span><label for="cv-'+id+'">'+colDef(id).t+'</label></span><button type="button" data-up="'+id+'" aria-label="Move '+colDef(id).t+' left"'+(i?'':' disabled')+'>▲</button><button type="button" data-dn="'+id+'" aria-label="Move '+colDef(id).t+' right"'+(i<o.length-1?'':' disabled')+'>▼</button></div>').join('')};
+  $('colsBtn').onclick=()=>{drawColList();$('dCols').showModal()};
+  $('colClose').onclick=()=>$('dCols').close();
+  $('colReset').onclick=()=>{S.cols=null;S.w={};S.hide=[];saveCols();drawColList();render()};
+  $('colList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=colOrder(),id=b.dataset.up||b.dataset.dn,i=o.indexOf(id),j=b.dataset.up?i-1:i+1;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.cols=o;saveCols();drawColList();render();$('colList').querySelector('[data-'+(b.dataset.up?'up':'dn')+'="'+id+'"]')?.focus()});
+  $('colList').addEventListener('change',e=>{const id=e.target.dataset.c;if(!id)return;S.hide=e.target.checked?S.hide.filter(x=>x!==id):[...S.hide,id];saveCols();render()});
   $('manage').onclick=()=>{renderHotels();$('dHotels').showModal()};
   $('hClose').onclick=()=>$('dHotels').close();
   $('hForm').addEventListener('submit',addHotel);

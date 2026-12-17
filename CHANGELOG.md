@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.4.0 — 2026-12-17, about 5 minutes (GitHub copy)
+
+**What changed**
+- Brought in the main board's v0.4.0: adjustable columns (Columns button: show, hide, reorder and resize). Your layout is saved in your browser.
+- View-only mode for GitHub Pages kept as before.
+
+**Why**
+- Keep the GitHub board the same as the main board.
+
 ## v0.3.0 — 2026-12-17, about 10 minutes (GitHub copy)
 
 **What changed**
