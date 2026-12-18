@@ -4,37 +4,67 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.9.12 · 2026-12-18 · about 15 min
+- The board says plainly when a request is saved but not running. A red NOT STARTED bar tells you to type "run the hotel refresh" in your Claude project chat, and has a Copy words button. When a check is really running, the bar changes to PRICE CHECK.
+- The queue no longer shows "done about" times for requests that haven't started. It shows "saved, NOT STARTED · about N min once started".
+- In the Refresh box, "Send to Claude" is now "Save request", with a "Step 2" line saying how to start it.
+**Why:** Atsu pressed Send to Claude and expected the check to start. The board can't start it by itself: the start call from the page has never worked.
+
+## v0.9.11 · 2026-12-18 · about 15 min
+- Hotels list has a new **Show** tick box for each hotel. All are ticked by default. Untick hotels to hide them from the table, or use "✓ Tick all (show all)" and "☐ Untick all". The choice is saved in this browser only, and the sheet doesn't change. While some hotels are hidden, the bar above the table says "Showing 3 of 18 hotels" and has a "Show all hotels" button. Track (price checks on or off) stays a separate box.
+- The Hotels list window is wider and left-aligned, so no columns are cut off.
+**Why:** Atsu asked to pick which hotels to focus on in the table.
+
+## v0.9.10 · 2026-12-18 · about 5 min
+- The column headers now follow the Show setting: CASH $ /NIGHT and POINTS /NIGHT · LEFT, or CASH $ /STAY and POINTS /STAY · LEFT. The "left" figure is always after the whole stay.
+**Why:** Atsu read a per-night points price as the total for the stay.
+
+## v0.9.9 · 2026-12-18 · about 15 min
+- POINTS now also shows how many points you'd have left after using points for that whole stay, for example "95,000 60k left", using your Hilton or Marriott balance from the HH · BONVOY button. When the balance isn't enough, it shows red "short 480k". The 5th night free is counted. Hover for the exact numbers.
+- This is inside the POINTS column (renamed POINTS · LEFT) rather than a new column, so the table stays narrow. The board redraws as soon as you save new balances.
+**Why:** Atsu asked to see the points left, combined into the points column.
+
+## v0.9.8 · 2026-12-18 · about 20 min
+- New layout on PC: the amber button bar moved left, so the mini calendar now sits in the top-right corner. The page itself no longer scrolls. The hotel table scrolls inside its own area, with the column headers always visible and REFRESH QUEUE pinned at the bottom.
+- Tighter top: a slimmer button bar, a smaller region strip and ticker tape, a one-line PRICE CHECK bar (hover for the estimate rule), and "Colors and rules" folded into one line you can click open.
+- On a 1280×800 screen the table area went from about 330 px to about 470 px tall (about 17 rows). Phones keep normal page scrolling.
+**Why:** Atsu asked for the calendar in the top right and more of the list visible, scrolling inside the table.
+
 ## v0.9.7 · 2026-12-18 · about 10 min
-- Collector spec: the first page of a check loads right away, and the gap is only between pages. Checks Atsu starts use about 3 minutes between pages; the weekly check keeps about 9 to 10 minutes. **Why:** Atsu picked 1 hotel and the board said 9 and 18 minutes, which was slower than needed. The daily page budget still applies.
+- Cash deal color: the CASH $ number turns green when it is 10% or more below the hotel's usual price, and red when it is 10% or more above. The usual price is the middle (median) per-night cash of that hotel's other saved stays. A color only shows once the hotel has at least 3 other saved stays. Hover over the price to see the %, the usual price and how many stays were compared.
+**Why:** Atsu asked to color the cash when a night is a decent deal compared with other nights.
 
-## v0.9.6 · 2026-12-18 · about 25 min
-- `tools/serpapi_cash.py`: cash price backup from Google Hotels through SerpApi (free plan). One search per hotel and stay gives one `quotes` row (source google-hotels): the hotel's own website price before tax, plus the lowest price from any seller in the notes. 3 new tests (12 in total).
-- Tested live with Atsu's key: 3 of the 250 free searches used. Two real rows saved for Sat Jan 16: Hilton Santa Barbara $384 on its own site (lowest anywhere $312), Embassy Suites La Quinta sold out (matches Hilton.com).
-**Why:** Atsu chose "small checks + free cash backup".
+## v0.9.6 · 2026-12-18 · about 5 min
+- Hovering a colored ¢/pt value now shows Atsu's 3-line rule, with ▶ marking the line that applies: 1. Green, 0.5 and up: use points. 2. Amber, 0.4 to 0.5: either is fine. 3. Red, under 0.4: pay cash and keep your points for a better night. Marriott hotels show the same words with 0.8 and 0.6. The legend uses the same words.
+**Why:** asked by Atsu.
 
-## v0.9.5 · 2026-12-17 · about 10 min
-- Design section 1a: the operating model Atsu chose. One slow weekly check (Tuesdays 6:47 PM Pacific, about 3 hours, one Saturday stay, every room type, plus SerpApi cash) and on demand checks of 2 to 5 hotels. **Why:** Atsu: "once a week for 2-3 hr", and "I will manually pick few hotels to check ... when needed".
+## v0.9.5 · 2026-12-18 · about 15 min
+- Refresh prices now opens on the same stay the board shows: your picked stay (calendar day plus Nights), otherwise the stay the calendar is showing. Before, it reused the dates from the last time the box was open, so it could say Jan 14–19 while the board said Jul 5–10.
+- When you point at a hotel row, the mini calendar now shows that row's real stay (for example a 2-night check shows 2 nights), not the Nights box length. Moving off the table brings back your picked stay.
+- Changing Nights with no stay picked updates the calendar preview from the same check-in.
+- The Refresh box won't pick a past check-in, and check-out can't be on or before check-in.
+- After you send a request, the board calendar shows the requested stay.
+**Why:** Atsu found the board's dates and the Refresh box's dates out of sync.
 
-## v0.9.4 · 2026-12-17 · about 15 min
-- Collector spec: about 9 minutes between brand-site pages (a full day's 20 pages over about 3 hours). Brand sites only for checks Atsu starts, 2 to 5 hotels. The weekly timer check is SerpApi cash only. **Why:** Atsu chose "small checks + free cash backup" and asked for a really slow check, about 3 hours.
+## v0.9.4 · 2026-12-18 · about 10 min
+- Japan hotels show yen in purple next to the dollar price: in CASH $, YOUR ROOM, the room-type lines and the history box. When the site showed yen, it's the exact yen price. When only dollars were saved (for example a Google price in USD), it shows "≈¥", converted with the ¥ per $1 box. "Whole stay" multiplies the yen too.
+- The CASH $ column is wider to fit. HOTEL, YOUR ROOM and TREND are a little narrower. Saved column widths were reset once.
+**Why:** Atsu asked to see both USD and yen for Japan. No extra searches are needed, because the sheet already stores the currency the site showed.
 
-## v0.9.3 · 2026-12-17 · about 25 min
-- Phase A of the migration done: new tabs `quotes` (43 rows, all history) and `hotel_master` (18 hotels) in the Hotel tracker sheet. Old tabs untouched.
-- `docs/COLLECTOR-SPEC.md`: exactly how a price check saves one row per room type, with the new rules.
-- Migration script writes whole numbers without ".0".
-**Why:** the data foundation from the design, and room types for the expand function Atsu asked for.
+## v0.9.3 · 2026-12-18 · about 10 min
+- The Refresh estimate follows the new pacing for checks you start: the first page opens right away, then there are about 3 minutes between pages. 1 Hilton hotel ≈ 1 min, 1 Marriott hotel (2 pages) ≈ 4 min, 5 Hilton hotels ≈ 13 min. The PRICE CHECK bar uses the same rule, and switches to the real pace once 2 hotels are done.
+**Why:** Atsu asked why 1 hotel showed 9 and 18 minutes. The gap now applies only between pages.
 
-## v0.9.2 · 2026-12-17 · about 30 min
-- Incident review of Hilton.com refusing our pages today, including what Hilton's and Marriott's site rules say about automated checks. New rules in the design: never signed in, stop for the day on the first refusal, log every refusal, no probing. **Why:** Atsu asked to understand Hilton's behavior and learn the lesson.
+## v0.9.2 · 2026-12-18 · about 10 min
+- REFRESH QUEUE is now pinned to the bottom of the screen and stays visible while you scroll the hotel list. It shows the newest requests first, scrolls if the list is long, and has a ▾ hide / ▴ show button that is remembered.
+- A blocked price now reads PAUSED so it fits the column. Hover over it for the explanation.
+**Why:** Atsu uses the queue as a live log while checks run.
 
-## v0.9.1 · 2026-12-17 · about 10 min
-- Design: on demand checks start with no hotels picked (Atsu usually picks 2 to 5), full sweeps are for the weekly check only, and small jobs go first. Added what Hilton and Marriott room pages really show. Added a daily page budget per site (20 Hilton, 30 Marriott) and "stop until tomorrow" after two blocks; the weekly sweep is spread over two days. Added a fair test of the built-in browser against Chrome with Claude in Chrome (section 6a). **Why:** Atsu's note about delays, and Hilton.com refusing pages on Dec 17 even at a slow pace.
+## v0.9.1 · 2026-12-18 · about 10 min
+- Clicking a grey ▸ now explains why nothing opens: no room types are saved yet for that hotel, and they're saved the next time Claude reads it on Hilton.com or Marriott.com (at the weekly check on Tuesdays at 6:47 PM, or sooner with tick + Refresh). The grey ▸ is easier to see, and the legend explains it.
+**Why:** Atsu reported that expand "is not working to show". The sheet has no room-type rows yet, only older cheapest-room prices and Google cash prices, so there was nothing to open and no message saying so.
 
-## v0.9.0 · 2026-12-17 · about 60 min (design) + board work
-**Design (docs only)**
-- `docs/DESIGN.md`: the price plant design: parts, the standard quote record, room types with Atsu's preferred room rule (suite with a living room first, then the next biggest room), the rules, a check of APIs and paid backups, and what the Claude desktop app can do for missed checks.
-- `docs/MIGRATION-v1.md` and `tools/migrate_v1.py` with 9 tests.
-**Board**
+## v0.9.0 · 2026-12-17 · about 60 min
 - The board now reads the new `quotes` and `hotel_master` tabs. The old `Hotel prices` tab is still read as a safety net: any newer row there that isn't in `quotes` yet is shown too, and duplicates are skipped.
 - New YOUR ROOM column next to the cheapest room, showing cash, points, ¢/pt and the room name and size.
 - ▸ / ▾ on each hotel expands one line per room type, biggest first: type (SUITE / LARGER / STD), size, cash, points, ¢/pt and the change since the last check of that same room. Your room is highlighted. The open rows are remembered.
@@ -116,8 +146,54 @@ Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save 
 ## v0.1.0 · 2026-12-17 · about 60 min
 - First board: regions, cash, points, ¢/pt, green and red moves, history in the Hotel tracker sheet, Refresh, and per-night or whole-stay views.
 
+## Price plant changes (data, collector, docs)
+
+These were made in the repo by the price plant design work. They use their own version numbers, which overlap with the board's numbers above.
+
+### Plant v0.9.7 · 2026-12-18 · about 10 min
+- Collector spec: the first page of a check loads right away, and the gap is only between pages. Checks Atsu starts use about 3 minutes between pages; the weekly check keeps about 9 to 10 minutes. **Why:** Atsu picked 1 hotel and the board said 9 and 18 minutes, which was slower than needed. The daily page budget still applies.
+
+### Plant v0.9.6 · 2026-12-18 · about 25 min
+- `tools/serpapi_cash.py`: cash price backup from Google Hotels through SerpApi (free plan). One search per hotel and stay gives one `quotes` row (source google-hotels): the hotel's own website price before tax, plus the lowest price from any seller in the notes. 3 new tests (12 in total).
+- Tested live with Atsu's key: 3 of the 250 free searches used. Two real rows saved for Sat Jan 16: Hilton Santa Barbara $384 on its own site (lowest anywhere $312), Embassy Suites La Quinta sold out (matches Hilton.com).
+**Why:** Atsu chose "small checks + free cash backup".
+
+### Plant v0.9.5 · 2026-12-17 · about 10 min
+- Design section 1a: the operating model Atsu chose. One slow weekly check (Tuesdays 6:47 PM Pacific, about 3 hours, one Saturday stay, every room type, plus SerpApi cash) and on demand checks of 2 to 5 hotels. **Why:** Atsu: "once a week for 2-3 hr", and "I will manually pick few hotels to check ... when needed".
+
+### Plant v0.9.4 · 2026-12-17 · about 15 min
+- Collector spec: about 9 minutes between brand-site pages (a full day's 20 pages over about 3 hours). Brand sites only for checks Atsu starts, 2 to 5 hotels. The weekly timer check is SerpApi cash only. **Why:** Atsu chose "small checks + free cash backup" and asked for a really slow check, about 3 hours.
+
+### Plant v0.9.3 · 2026-12-17 · about 25 min
+- Phase A of the migration done: new tabs `quotes` (43 rows, all history) and `hotel_master` (18 hotels) in the Hotel tracker sheet. Old tabs untouched.
+- `docs/COLLECTOR-SPEC.md`: exactly how a price check saves one row per room type, with the new rules.
+- Migration script writes whole numbers without ".0".
+**Why:** the data foundation from the design, and room types for the expand function Atsu asked for.
+
+### Plant v0.9.2 · 2026-12-17 · about 30 min
+- Incident review of Hilton.com refusing our pages today, including what Hilton's and Marriott's site rules say about automated checks. New rules in the design: never signed in, stop for the day on the first refusal, log every refusal, no probing. **Why:** Atsu asked to understand Hilton's behavior and learn the lesson.
+
+### Plant v0.9.1 · 2026-12-17 · about 10 min
+- Design: on demand checks start with no hotels picked (Atsu usually picks 2 to 5), full sweeps are for the weekly check only, and small jobs go first. Added what Hilton and Marriott room pages really show. Added a daily page budget per site (20 Hilton, 30 Marriott) and "stop until tomorrow" after two blocks; the weekly sweep is spread over two days. Added a fair test of the built-in browser against Chrome with Claude in Chrome (section 6a). **Why:** Atsu's note about delays, and Hilton.com refusing pages on Dec 17 even at a slow pace.
+
+### Plant v0.9.0 · 2026-12-17 · about 60 min (design) + board work
+**Design (docs only)**
+- `docs/DESIGN.md`: the price plant design: parts, the standard quote record, room types with Atsu's preferred room rule (suite with a living room first, then the next biggest room), the rules, a check of APIs and paid backups, and what the Claude desktop app can do for missed checks.
+- `docs/MIGRATION-v1.md` and `tools/migrate_v1.py` with 9 tests.
+**Board**
+- The board now reads the new `quotes` and `hotel_master` tabs. The old `Hotel prices` tab is still read as a safety net: any newer row there that isn't in `quotes` yet is shown too, and duplicates are skipped.
+- New YOUR ROOM column next to the cheapest room, showing cash, points, ¢/pt and the room name and size.
+- ▸ / ▾ on each hotel expands one line per room type, biggest first: type (SUITE / LARGER / STD), size, cash, points, ¢/pt and the change since the last check of that same room. Your room is highlighted. The open rows are remembered.
+- Statuses: SITE PAUSED (the site asked us to stop for today), ERROR and NOT CHECKED. A Google Hotels cash price is used only when the hotel site gave no cash, and it is tagged "via Google".
+- Tick boxes in the SYM column: tick up to 5 hotels, then Refresh opens with them already ticked. The Refresh box allows at most 5, and its estimate now uses about 9 minutes between pages (Marriott needs 2 pages). It warns when Hilton or Marriott asked us to stop for today, and it says plainly that Send only saves the request.
+- Board requests marked "cancelled" show in grey and are left out of the ETA.
+- Hotels list: new "Your room" box per hotel (writes hotel_master column H). Tracking on/off and new hotels are written to both hotel_master and the old Hotels tab.
+- The latest-check filter now compares days, because new checks have times.
+- To make room, HIGH, LOW, %CHG and PTS CHG are hidden by default. Turn them back on with Columns.
+**Why:** Atsu asked to expand each hotel by room type and to tick hotels in the table for Refresh. Checks are now slow, on request only and limited to 5 hotels.
+
 ## GitHub copy notes (anishimori123/Hotel-ticker-board)
 
 The GitHub repo uses the same `index.html` as the main board, plus a small view-only patch: when the page opens outside claude.ai it reads `data/board.json` instead of the Google Sheet and hides Refresh, Stop tracking, the refresh queue and the add-hotel form.
 
-- 2026-12-17 · about 45 min total: put the board on GitHub, turned on GitHub Pages, added `data/board.json` and the view-only mode, added a daily copy job (11:47 PM Pacific). Synced with main board up to v0.9.0.
+- 2026-12-17 · about 45 min total: put the board on GitHub, turned on GitHub Pages, added `data/board.json` and the view-only mode, added a daily copy job (11:47 PM Pacific). Synced with main board up to v0.9.12.

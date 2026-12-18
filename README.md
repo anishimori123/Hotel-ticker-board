@@ -32,7 +32,7 @@ The system is planned like a stock market "ticker plant": collectors read prices
 | Price history ("database") | Google Sheet **Hotel tracker**, tab `quotes` (one row per room type; the old `Hotel prices` tab is still read as a safety net) and `hotel_master` | Every price check is one row. Nothing is ever overwritten, so the history grows. |
 | Hotel list | Same sheet, tab `Hotels` | Name, region, area, brand, Hilton code, Track? (Yes/No). Edit here or on the board's **Hotels list** button. |
 | Refresh requests | Same sheet, tab `Board requests` | The Refresh button adds a row here with status `pending`. |
-| Price checker | Only when Atsu asks: tick up to 5 hotels, press Refresh, and Claude reads Hilton.com / Marriott.com on Atsu's PC, one page about every 9 minutes. Plus one slow weekly check (scheduled task **Weekly slow hotel check**, Tuesdays 6:47 PM Pacific, about 3 hours): every tracked hotel for one Saturday stay, every room type, and cash from Google Hotels (SerpApi). | Claude opens Hilton.com in the browser of the Claude desktop app on Atsu's PC, reads the prices, adds rows to the sheet. |
+| Price checker | Only when Atsu asks: tick up to 5 hotels, press Refresh, and Claude reads Hilton.com / Marriott.com on Atsu's PC, one page about every 9 minutes. The weekly check (Tuesdays 6:47 PM Pacific) reads the hotel sites slowly and saves room types, with Google Hotels cash (SerpApi) added on top. | Claude opens Hilton.com in the browser of the Claude desktop app on Atsu's PC, reads the prices, adds rows to the sheet. |
 
 Cost: free. Google Sheets, the Claude artifact and scheduled tasks are included with the plan. SerpApi's free plan gives 250 searches a month, and the weekly check uses about 80.
 
@@ -58,4 +58,5 @@ Cost: free. Google Sheets, the Claude artifact and scheduled tasks are included 
 - Click ▸ by the hotel name to see every room type, biggest first. ★ amber = your room. Open rows are remembered in this browser.
 - Older prices only kept the cheapest room, so their ▸ is grey until the next check.
 - "via Google" = the cash price came from Google Hotels because the hotel site gave none.
-- SITE PAUSED = the hotel site asked us to stop for today.
+- PAUSED = the hotel site asked us to stop for today.
+- REFRESH QUEUE is pinned at the bottom of the screen as a live log of requested checks.
