@@ -1,0 +1,120 @@
+{
+ "name": "Hilton Santa Barbara Beachfront Resort",
+ "rate_per_night": {
+  "display_price": "$312",
+  "extracted_display_price": 312,
+  "lowest": "$357",
+  "extracted_lowest": 357,
+  "before_taxes_fees": "$312",
+  "extracted_before_taxes_fees": 312,
+  "after_taxes_fees": "$357",
+  "extracted_after_taxes_fees": 357
+ },
+ "prices": [
+  {
+   "source": "Hilton Santa Barbara Beachfront Resort",
+   "link": "https://www.google.com/travel/lodging/clk?pc=AG4O8JZNfQR4D-fzoZD8Yt2qfRfHCttXQyfc5f4_zfOD2QO7UEvT-pRKisjFfth13OOlAihZRXMoGBPT6tId3QC716QrBPkK8kfPSY_kMbKU2d0OoKX1rCH3H7GSN7l25HFsFGIDlFycHH-SnlOHIGB6fFAf1bdYznUL5eIHmuARDWkZK_Y&pcurl=https://linkcenterus.derbysoftca.com/dplatform-linkcenter/booking.htm?hotelCode%3DHILTON-SBAFP%26providerHotelCode%3DSBAFP%26checkInDate%3D2027-01-16%26checkOutDate%3D2027-01-17%26identifier%3Dgoogle-hilton%26price%3D438.41%26roomTypeCode%3DK1RMC%26ratePlanCode%3DQO%26currency%3DUSD%26language%3Den%26userCountry%3DUS%26dateType%3Dselected%26testClick%3Dfalse%26sitetype%3Dlocaluniversal%26occupancy%3D2%26partnerId%3Dhilton%26campaignid%3D%26rateRuleId%3D%26userlistid%3D%26ifDefaultDate%3Dselected%26isPromoted%3Dfalse%26isRuleIdsClosed%3Dfalse%26s_is_ad%3Dfalse%26adType%3D0%26adults%3D2%26children%3D0%26clk_src%3D%26is_ds_account%3Dtrue&s=AK30zXbwxt5ohYIgT_1AO0gNSu27&ap=1",
+   "logo": "https://www.gstatic.com/travel-hotels/branding/13332893293245152842.png",
+   "official": true,
+   "num_guests": 2,
+   "rate_per_night": {
+    "display_price": "$384",
+    "extracted_display_price": 384,
+    "lowest": "$438",
+    "extracted_lowest": 438,
+    "before_taxes_fees": "$384",
+    "extracted_before_taxes_fees": 384,
+    "after_taxes_fees": "$438",
+    "extracted_after_taxes_fees": 438
+   },
+   "total_rate": {
+    "display_price": "$384",
+    "extracted_display_price": 384,
+    "lowest": "$438",
+    "extracted_lowest": 438,
+    "before_taxes_fees": "$384",
+    "extracted_before_taxes_fees": 384,
+    "after_taxes_fees": "$438",
+    "extracted_after_taxes_fees": 438
+   }
+  },
+  {
+   "source": "Traveluro",
+   "link": "https://www.google.com/travel/lodging/clk?pc=AG4O8Jakm-sVYYcc-_8iYubLjCtWnmyYQrVS9t4IF4jv-BzRrWPhy_N6zafEv4oHZNFxSDVjoC9DVDSL8lvtG9O-gxdinIMKu6SHBwoLBYLvzuhkKqZimuzn0H7x8bDCU9Jj5vkAdm5W2Mp3zXE6SPNRDgqXiIobCnJlseSOVJrk1lwYB9wAxR8&pcurl=https://www.traveluro.com/hotels/united-states_ca_santa-barbara/133363_hilton-santa-barbara-beachfront-resort?checkIn%3D2027-01-16%26checkOut%3D2027-01-17%26placeId%3DH133363%26campaignName%3DGoogle_US%26currencyCode%3DUSD%26dealKey%3DCAIQqwEiDAiYnJPZBhCQwefIAypbDQCAm0MVAICYQyUUrgVCLXsUrkAwATh4RQCAm0NKDAiLm5PZBhD0-b7CAWIKU3RhbmRhcmQgUWgBcK0BfQAAIEKCAQCNAXGdm0OVAVK4tkCgAfOk_pEFqAHIBjCNBjjzkQhApL4QSAFSCH3KYlBga3-UWMgGYgMKASBtAICbQw%26countryCode%3DUS%26languageCode%3Den%26rule%3DGoogle_US%26site%3Dlocaluniversal%26origin%3D31%26ads%3D%26priceDisplayedTotal%3D356.70%26priceDisplayedTax%3D84.58%26device%3Ddesktop%26adults%3D2%26children%3D0&s=AK30zXa5_5tL6y_jXw05Mj7fZJj6&ap=1",
+   "logo": "https://www.gstatic.com/travel-hotels/branding/aa5293d0-1acc-4289-ab28-fe6381cfbe5a.png",
+   "num_guests": 2,
+   "rate_per_night": {
+    "display_price": "$312",
+    "extracted_display_price": 312,
+    "lowest": "$357",
+    "extracted_lowest": 357,
+    "before_taxes_fees": "$312",
+    "extracted_before_taxes_fees": 312,
+    "after_taxes_fees": "$357",
+    "extracted_after_taxes_fees": 357
+   },
+   "total_rate": {
+    "display_price": "$312",
+    "extracted_display_price": 312,
+    "lowest": "$357",
+    "extracted_lowest": 357,
+    "before_taxes_fees": "$312",
+    "extracted_before_taxes_fees": 312,
+    "after_taxes_fees": "$357",
+    "extracted_after_taxes_fees": 357
+   }
+  },
+  {
+   "source": "trivago DEALS",
+   "link": "https://www.google.com/travel/lodging/clk?pc=AG4O8JZ2Z3rmrFeT5cTMKjcuckctI0R33-YFmhI9lNjGh0uHY8nl_vJGrgVQVOrNedoMfV7rupXPzOpkhOj9uFddhu9vW5ceJh-AtlIf4UIZZtYUDzfxZdTEkUJryF8QuJ9EbjcsEyRtTf16w0J3NK-AoMhUZFJa6vJwl6Wg2DlpK3aU7XkyBxPelztKlzUiq6k1HtiBQnE&pcurl=https://www.trivago.deals/hotels/united-states_ca_santa-barbara/133363_hilton-santa-barbara-beachfront-resort?checkIn%3D2027-01-16%26checkOut%3D2027-01-17%26placeId%3DH133363%26campaignName%3DTrivagoDeals_Google_US%26currencyCode%3DUSD%26dealKey%3DCAIQjQYiCwjtqZPZBhCg46kzKlsNAACdQxUAgJhDJcP1BkItAACwQDABOHhFAACdQ0oMCOWpk9kGEKTw_MsCYgpTdGFuZGFyZCBRaAFwrQF9AAAgQoIBAI0B1yOdQ5UBUri2QKAB86T-kQWoAcgGMI0GOPORCECkvhBIAVIIBvOtuYuZBAJYyAZiAwoBIG0AAJ1D%26countryCode%3DUS%26languageCode%3Den%26rule%3DGoogle_US%26site%3Dlocaluniversal%26ads%3D%26origin%3D31%26priceDisplayedTotal%3D359.70%26priceDisplayedTax%3D84.95%26device%3Ddesktop%26adults%3D2%26children%3D0&s=AK30zXZsAZRKszKucg2INVByQFLO&ap=1",
+   "logo": "https://www.gstatic.com/travel-hotels/branding/8670591202796644526.png",
+   "num_guests": 2,
+   "rate_per_night": {
+    "display_price": "$315",
+    "extracted_display_price": 315,
+    "lowest": "$360",
+    "extracted_lowest": 360,
+    "before_taxes_fees": "$315",
+    "extracted_before_taxes_fees": 315,
+    "after_taxes_fees": "$360",
+    "extracted_after_taxes_fees": 360
+   },
+   "total_rate": {
+    "display_price": "$315",
+    "extracted_display_price": 315,
+    "lowest": "$360",
+    "extracted_lowest": 360,
+    "before_taxes_fees": "$315",
+    "extracted_before_taxes_fees": 315,
+    "after_taxes_fees": "$360",
+    "extracted_after_taxes_fees": 360
+   }
+  },
+  {
+   "source": "Super.com",
+   "link": "https://www.google.com/travel/lodging/clk?pc=AG4O8JYN5M4gezeewplwELp9OmPFqrd74MJkeFyXELGmObxotaibANWw1vAUmERK4lprrn7Md-UnYPgp0D_QheDgY-EA1JWhoLe4SAfuW-2FgzH-KjY9r4vPZZxlSCMewXrjQU6y7JQFybgiz7b-nNJ8JQSBcHanflDbN-tkLgs85hW8F19LviTo&pcurl=https://www.super.com/travel/transition/?data%3Dprice%3D273.41%2526total_price%3D312.45%2526retail_price%3D410.21%2526retail_total_price%3D468.79%2526surcharge%3D40.0%2526surcharge_tax%3D5.71%2526request_id%3D9283479691721494528%2526ps%3D30660883%2526pb%3D0-slAkZlDjP06IhVxwa_7AokcogMaVbxdCzYyeKX2K8FYjW-Z5cY90Q8tKP2AwPIIzoX2nlUl0YsrS19oAhytua3Q4bj2x81Jyy6IZUU8FNxLLMIQez4LEGVRsLXUPoRDwZW3WAryWES85FQPR3JtA%25253D%25253D%2526gha_pull_request%3DTrue%2526alwd_rand%3Dfalse%2526gt%3D1797574841%2526sg%3Dh_WwI%2526sid%3DGHA_MD8%2526cmab_id%3D31%2526ib%3Dfalse%2526pxa%3Dt%2526pxm%3D0.004050%2526pxf%3Dfalse%2526pxd%3Ds%2526all_inclusive%3Dfalse%26utm_source%3Dgha%26utm_content%3Dlocaluniversal%26currency%3DUSD%26user_country%3DUS%26verification%3Dfalse%26rate_rule_ids%3D%26date_type%3Dselected%26rate_rule_id%3Dsignedout_desktop%26display_currency%3DUSD%26display_all_inclusive_price%3D358.16%26checkin_at%3D2027-01-16%26checkout_at%3D2027-01-17%26provider_hotel_id%3D10004010474%26provider%3Dhtl%26num_adults%3D2%26children%3D%5B%5D%26hotel_campaign%3D%26utm_campaign%3D%26user_locale%3Den-US%26user_list_id%3D%26utm_medium%3Dorganic%26utm_id%3Dgha_organic&s=AK30zXYZ7Y8Kzfory5XSJKJZ34HT&ap=1",
+   "logo": "https://www.gstatic.com/travel-hotels/branding/cfa60c4a-13cd-46d3-9354-ec90c89ec855.png",
+   "num_guests": 2,
+   "rate_per_night": {
+    "display_price": "$313",
+    "extracted_display_price": 313,
+    "lowest": "$358",
+    "extracted_lowest": 358,
+    "before_taxes_fees": "$313",
+    "extracted_before_taxes_fees": 313,
+    "after_taxes_fees": "$358",
+    "extracted_after_taxes_fees": 358
+   },
+   "total_rate": {
+    "display_price": "$313",
+    "extracted_display_price": 313,
+    "lowest": "$358",
+    "extracted_lowest": 358,
+    "before_taxes_fees": "$313",
+    "extracted_before_taxes_fees": 313,
+    "after_taxes_fees": "$358",
+    "extracted_after_taxes_fees": 358
+   }
+  }
+ ]
+}

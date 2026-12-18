@@ -15,6 +15,15 @@ Open it here: https://claude.ai/artifact/PB8HgECmv3du8Noq39HcXf
 
 `data/board.json` is a copy of the sheet's `quotes`, `hotel_master`, `Hotel prices` and `Hotels` tabs, rewritten every night at 11:47 PM Pacific by the scheduled task **Hotel ticker GitHub copy**. The repo is public, so anyone with the link can see the prices. Your points balances are never in it.
 
+The system is planned like a stock market "ticker plant": collectors read prices, a normalizer turns them into one standard **quote**, an append only history keeps every quote forever, a request queue runs checks one at a time, and the board shows the result.
+
+- [docs/DESIGN.md](docs/DESIGN.md): the parts, the quote format (with room types), the rules (read only, polite pace), data sources and APIs, and what is possible for running missed checks when the Claude app opens.
+- [docs/MIGRATION-v1.md](docs/MIGRATION-v1.md): how the Google Sheet moves to the clean `quotes` and `hotel_master` tabs without losing history.
+- [docs/incidents/2026-12-17-hilton-refusals.md](docs/incidents/2026-12-17-hilton-refusals.md): what happened when Hilton.com refused our pages, what the sites' rules say, and the rules we follow now.
+- [docs/COLLECTOR-SPEC.md](docs/COLLECTOR-SPEC.md): how a price check saves quotes, one row per room type.
+- `tools/serpapi_cash.py`: free cash price backup from Google Hotels (SerpApi). Needs the `SERPAPI_KEY` environment variable in the cloud environment; the key is never printed or saved in the repo.
+- `tools/migrate_v1.py` turns old rows into quotes. Test it with `python -m unittest discover -s tests` (success looks like `OK`).
+
 ## How it works
 
 | Part | Where it lives | What it does |
@@ -23,9 +32,9 @@ Open it here: https://claude.ai/artifact/PB8HgECmv3du8Noq39HcXf
 | Price history ("database") | Google Sheet **Hotel tracker**, tab `quotes` (one row per room type; the old `Hotel prices` tab is still read as a safety net) and `hotel_master` | Every price check is one row. Nothing is ever overwritten, so the history grows. |
 | Hotel list | Same sheet, tab `Hotels` | Name, region, area, brand, Hilton code, Track? (Yes/No). Edit here or on the board's **Hotels list** button. |
 | Refresh requests | Same sheet, tab `Board requests` | The Refresh button adds a row here with status `pending`. |
-| Price checker | Only when Atsu asks: tick up to 5 hotels, press Refresh, and Claude reads Hilton.com / Marriott.com on Atsu's PC, one page about every 9 minutes. The weekly automatic check only collects cash prices through Google Hotels (SerpApi), never points. | Claude opens Hilton.com in the browser of the Claude desktop app on Atsu's PC, reads the prices, adds rows to the sheet. |
+| Price checker | Only when Atsu asks: tick up to 5 hotels, press Refresh, and Claude reads Hilton.com / Marriott.com on Atsu's PC, one page about every 9 minutes. Plus one slow weekly check (scheduled task **Weekly slow hotel check**, Tuesdays 6:47 PM Pacific, about 3 hours): every tracked hotel for one Saturday stay, every room type, and cash from Google Hotels (SerpApi). | Claude opens Hilton.com in the browser of the Claude desktop app on Atsu's PC, reads the prices, adds rows to the sheet. |
 
-Cost: free (Google Sheets, Claude artifact and scheduled tasks are included with the plan).
+Cost: free. Google Sheets, the Claude artifact and scheduled tasks are included with the plan. SerpApi's free plan gives 250 searches a month, and the weekly check uses about 80.
 
 ## Rules used on the board
 

@@ -8,7 +8,9 @@ Design background: [DESIGN.md](DESIGN.md). Rules come from the
 
 - Read only. Never book, hold, or click Book, Reserve or Continue. Never type a password or card.
 - **Signed out.** Never collect while signed in to Hilton Honors or Marriott Bonvoy.
-- One page at a time, in one tab, **at least 45 seconds** between page loads, from the first page.
+- One page at a time, in one tab. **About 9 minutes between page loads** on Hilton.com and Marriott.com, from the first page (Atsu, Dec 17: "lets do auto check really slow. how about like taking 3 hrs?"). 20 pages then take about 3 hours; a 5 hotel check takes about 45 minutes. Fixed spacing, not random: the point is to load the site lightly, not to look like a person.
+- Brand sites are read in only two ways (Atsu's operating model, Dec 17): **one slow weekly check** (Tuesday 6:47 PM Pacific, one Saturday stay, about 3 hours), and checks **Atsu starts** from the board for 2 to 5 hotels. Atsu chose this knowing both sites' terms forbid automated monitoring; going slow lowers the load but does not change those terms.
+- The PC must stay on with the Claude app open for the whole check. If the PC goes offline, the job pauses and says so.
 - Daily budget: at most **20 Hilton.com** and **30 Marriott.com** page loads per day (Pacific), counted across all checks that day. Count today's rows in `quotes` (and any refusals) before starting.
 - **First refusal stops that site for the day:** a 403, 429, 5xx error page, "access denied" or a robot check. No retry that day, no other browser, no other PC. Record it (below) and mark the rest of the job paused until 9 AM Pacific the next day.
 - Never solve or get around a robot check. Never load pages to find out where the limit is.
@@ -59,3 +61,7 @@ working until it switches to `quotes`.
 
 - Never edit or delete a row in `quotes` or `Hotel prices`. A fix is a new row.
 - Never write to `hotel_master` except column C (`property_code`) when it is blank.
+
+## SerpApi cash backup
+
+Run `python tools/serpapi_cash.py "<hotel name from hotel_master>" <hotel_id> <check_in> <nights> <run_id>` once per hotel and stay; it prints one quotes row (source `google-hotels`, collector `serpapi-v1`). Free plan: 250 searches a month. The weekly check uses about 18 a week. Never print the key.
