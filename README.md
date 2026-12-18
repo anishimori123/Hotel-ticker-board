@@ -32,7 +32,7 @@ The system is planned like a stock market "ticker plant": collectors read prices
 | Refresh requests | Same sheet, tab `Board requests` | The Refresh button adds a row here with status `pending`. |
 | Price checker | Scheduled task **Hotel ticker refresh** (runs when the button is pressed) and **Weekly Hilton price check** (Tuesdays 7:13 PM Pacific) | Claude opens Hilton.com in the browser of the Claude desktop app on Atsu's PC, reads the prices, adds rows to the sheet. |
 
-Cost: free. SerpApi's free plan gives 250 searches a month; the weekly check uses about 80 (Google Sheets, Claude artifact and scheduled tasks are included with the plan).
+Cost: free. Google Sheets, the Claude artifact and scheduled tasks are included with the plan. SerpApi's free plan gives 250 searches a month, and the weekly check uses about 80.
 
 ## Rules used on the board
 
