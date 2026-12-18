@@ -4,6 +4,11 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.9.6 · 2026-12-18 · about 25 min
+- `tools/serpapi_cash.py`: cash price backup from Google Hotels through SerpApi (free plan). One search per hotel and stay gives one `quotes` row (source google-hotels): the hotel's own website price before tax, plus the lowest price from any seller in the notes. 3 new tests (12 in total).
+- Tested live with Atsu's key: 3 of the 250 free searches used. Two real rows saved for Sat Jan 16: Hilton Santa Barbara $384 on its own site (lowest anywhere $312), Embassy Suites La Quinta sold out (matches Hilton.com).
+**Why:** Atsu chose "small checks + free cash backup".
+
 ## v0.9.5 · 2026-12-17 · about 10 min
 - Design section 1a: the operating model Atsu chose. One slow weekly check (Tuesdays 6:47 PM Pacific, about 3 hours, one Saturday stay, every room type, plus SerpApi cash) and on demand checks of 2 to 5 hotels. **Why:** Atsu: "once a week for 2-3 hr", and "I will manually pick few hotels to check ... when needed".
 

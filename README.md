@@ -18,6 +18,7 @@ The system is planned like a stock market "ticker plant": collectors read prices
 - [docs/MIGRATION-v1.md](docs/MIGRATION-v1.md): how the Google Sheet moves to the clean `quotes` and `hotel_master` tabs without losing history.
 - [docs/incidents/2026-12-17-hilton-refusals.md](docs/incidents/2026-12-17-hilton-refusals.md): what happened when Hilton.com refused our pages, what the sites' rules say, and the rules we follow now.
 - [docs/COLLECTOR-SPEC.md](docs/COLLECTOR-SPEC.md): how a price check saves quotes, one row per room type.
+- `tools/serpapi_cash.py`: free cash price backup from Google Hotels (SerpApi). Needs the `SERPAPI_KEY` environment variable in the cloud environment; the key is never printed or saved in the repo.
 - `tools/migrate_v1.py` turns old rows into quotes. Test it with `python -m unittest discover -s tests` (success looks like `OK`).
 
 ## How it works today
@@ -31,7 +32,7 @@ The system is planned like a stock market "ticker plant": collectors read prices
 | Refresh requests | Same sheet, tab `Board requests` | The Refresh button adds a row here with status `pending`. |
 | Price checker | Scheduled task **Hotel ticker refresh** (runs when the button is pressed) and **Weekly Hilton price check** (Tuesdays 7:13 PM Pacific) | Claude opens Hilton.com in the browser of the Claude desktop app on Atsu's PC, reads the prices, adds rows to the sheet. |
 
-Cost: free (Google Sheets, Claude artifact and scheduled tasks are included with the plan).
+Cost: free. SerpApi's free plan gives 250 searches a month; the weekly check uses about 80 (Google Sheets, Claude artifact and scheduled tasks are included with the plan).
 
 ## Rules used on the board
 

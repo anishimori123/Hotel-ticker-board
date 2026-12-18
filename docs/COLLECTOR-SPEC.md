@@ -61,3 +61,7 @@ working until it switches to `quotes`.
 
 - Never edit or delete a row in `quotes` or `Hotel prices`. A fix is a new row.
 - Never write to `hotel_master` except column C (`property_code`) when it is blank.
+
+## SerpApi cash backup
+
+Run `python tools/serpapi_cash.py "<hotel name from hotel_master>" <hotel_id> <check_in> <nights> <run_id>` once per hotel and stay; it prints one quotes row (source `google-hotels`, collector `serpapi-v1`). Free plan: 250 searches a month. The weekly check uses about 18 a week. Never print the key.
