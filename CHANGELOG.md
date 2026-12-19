@@ -4,6 +4,11 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.14.0 · 2026-12-19 · about 15 min
+- **↻ Refresh flight prices** button at the top of the Airline Ticker tab, with a box to pick what to check: 1-way + RT (8 searches), 1-way only (4) or RT only (4). It saves a request (route, picked day, return day, travelers, trips) in a new sheet tab **flight_requests**, separate from the hotel `Board requests`.
+- After saving, a bar says NOT STARTED and shows the words to type in the Claude project chat, with a Copy words button. A FLIGHT REQUESTS list shows the newest requests and their status.
+**Why:** Atsu asked which button to press after picking travelers and dates, and asked for a Refresh button like the hotels have.
+
 ## v0.13.0 · 2026-12-19 · about 25 min
 - **Fix: "I don't see the price yet."** The first real check (LAX → HNL, Feb 10 2027) saved fine, but the board opened on its default picked day (about 30 days ahead, Jan 18), which had no prices. Now, when the picked day has no prices for the route, the board jumps to the nearest day that has them and says so in the top bar.
 - **All airlines found** (ticked by default): airlines that had a price that day but aren't your columns (for example United, American, Southwest) get their own column, marked +. Click + to keep one.

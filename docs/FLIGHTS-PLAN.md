@@ -46,7 +46,7 @@ Status (Dec 19 2026, v0.11.0): **Atsu OK'd the plan. Built:** sheet tabs `flight
 Read only, never book, never sign in, slow, stop on the first refusal, count searches before running.
 
 ## How a flight check runs
-1. Atsu types `run the flight check LAX-HNL 2027-02-10` (route and day from the board) in the project chat.
+1. On the board, Atsu picks the route, days and travelers and presses **↻ Refresh flight prices**. That appends a `pending` row to `flight_requests` (requested_at, route_id, depart_date, return_date, trips, cabins, travelers, searches, status, progress, notes). Then Atsu types the words the board shows, for example `run the flight check LAX-HNL 2027-02-10 round trip back 2027-02-17`, in the project chat. The check runs the oldest pending request and sets its status to `running`, then `done` (status is the one column in `flight_requests` that gets updated; price tabs stay append only).
 2. Claude checks searches left first (`python tools/serpapi_flights.py --left`, free) and stops if fewer than 80 would be left for the hotels after the check.
 3. One search per cabin: `python tools/serpapi_flights.py LAX-HNL 2027-02-10 economy <run_id>`, then `premium_economy`, `business`, `first`. Each prints one row per airline (cheapest flight of that airline).
 4. The rows are appended to `flight_quotes` (never edited or deleted). The board shows them within a minute.

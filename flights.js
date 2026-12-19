@@ -1,4 +1,4 @@
-/* Airline Ticker tab and the Hotels | Airline Ticker switch (v0.13.0). */
+/* Airline Ticker tab and the Hotels | Airline Ticker switch (v0.14.0). */
 (function(){
   var tabs={hotels:document.getElementById('tabHotels'),flights:document.getElementById('tabFlights')};
   var subs={hotels:'Hotels: cash, points and ¢/pt',flights:'Flights: cash and Chase points'};
@@ -267,12 +267,52 @@
     tips.forEach(function(t){out.appendChild(el('p',t,'note'))});
     out.appendChild(el('p','Based on '+s.length+' days of prices for this exact route, day and cabin. Past patterns are a hint, not a promise: airlines can change prices any time, and seats at the lowest price can sell out.','note'));
   }
+  // ---- Refresh: save a flight request (separate from the hotel Board requests) ----
+  var reqs=[],reqTrips=$f('flReqTrips');reqTrips.value=ls('flReqTripsV','both');
+  reqTrips.addEventListener('change',function(){lsSet('flReqTripsV',reqTrips.value)});
+  function nowStamp(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+  function cmdFor(route,day,ret,trips){return 'run the flight check '+route+' '+day+(trips!=='one_way'?' round trip back '+ret:'')}
+  function reqBar(text,cmd){
+    var b=$f('flReqBar');b.textContent='';b.hidden=false;b.appendChild(document.createTextNode(text+' '));
+    if(cmd){var c=el('span',cmd,'cmd');b.appendChild(c);
+      var btn=el('button','Copy words');btn.type='button';
+      btn.addEventListener('click',function(){try{navigator.clipboard.writeText(cmd).then(function(){btn.textContent='Copied'},function(){btn.textContent='Select and copy the words'})}catch(e){btn.textContent='Select and copy the words'}});
+      b.appendChild(btn)}
+  }
+  $f('flRefresh').addEventListener('click',function(){
+    var route=rs.value,day=p.value,ret=rt.value,trips=reqTrips.value,pax=paxN();
+    if(!route||!day){reqBar('Pick a route and a day first.');return}
+    if(day<today()){reqBar('The picked day is in the past. Pick a future day.');return}
+    var n=trips==='both'?8:4,cmd=cmdFor(route,day,ret,trips);
+    if(!mcp){reqBar('This view-only board cannot save requests. To check prices, type in your Claude project chat:',cmd);return}
+    var btn=$f('flRefresh');btn.disabled=true;
+    mcp.callTool(GS,'append_values',{spreadsheetId:SHEET,range:'flight_requests!A1',values:[[nowStamp(),route,day,trips==='one_way'?'':ret,trips,'economy,premium_economy,business,first',pax,n,'pending','','Saved from the board']]})
+      .then(function(){
+        reqs.unshift([nowStamp(),route,day,trips==='one_way'?'':ret,trips,'',String(pax),String(n),'pending','','']);drawReqs();
+        reqBar('Saved, NOT STARTED. Step 2: type these words in your Claude project chat to start it ('+n+' searches):',cmd);
+        try{mcp.invalidate(GS,'get_values')}catch(e){}
+      })
+      .catch(function(){reqBar('Could not save the request to your sheet. You can still type in your Claude project chat:',cmd)})
+      .then(function(){btn.disabled=false});
+  });
+  function drawReqs(){
+    var ul=$f('flReqs');if(!ul)return;ul.textContent='';
+    if(!reqs.length){ul.appendChild(el('li','None yet.','note'));return}
+    reqs.slice(0,8).forEach(function(r){
+      var st=String(r[8]||'pending').toLowerCase(),trips={both:'1-way + RT',one_way:'1-way',round_trip:'RT'}[r[4]]||r[4];
+      var li=el('li');var b=el('b',st==='pending'?'NOT STARTED':st.toUpperCase());
+      b.style.color=st==='done'?'var(--dn)':st==='pending'?'#ff7a82':'var(--amb)';li.appendChild(b);
+      li.appendChild(document.createTextNode(' · '+routeLabel(String(r[1]).toUpperCase())+' · '+fmtDay(String(r[2]))+(r[3]?' → back '+fmtDay(String(r[3])):'')+' · '+trips+' · '+(r[6]||1)+' traveler'+(String(r[6])==='1'||!r[6]?'':'s')+' · saved '+r[0]+(r[9]?' · '+r[9]:'')));
+      ul.appendChild(li);
+    });
+  }
   function vals(r){var p=r&&r.payload;return (p&&(p.values||(p.content&&p.content.values)))||[]}
   drawR();draw();
   if(self.claude){self.claude.use('mcp').then(function(m){
     if(!m){setMeta('View only · flight prices are on the private board');return}
     mcp=m;setMeta('Loading flight prices…');
     m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_master!A2:G'},function(ev){if(ev.type==='error')return;master=vals(ev.result);drawR();draw()},{refetchInterval:120000});
+    m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_requests!A2:K'},function(ev){if(ev.type==='error')return;reqs=vals(ev.result).filter(function(r){return r[0]}).reverse();drawReqs()},{refetchInterval:30000});
     m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_insights!A2:K'},function(ev){if(ev.type==='error')return;insights=vals(ev.result).map(function(r){return r.map(String)});drawBuy()},{refetchInterval:120000});
     m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_price_history!A2:I'},function(ev){if(ev.type==='error')return;hist=vals(ev.result).map(function(r){r=r.map(String);r[1]=r[1].toUpperCase();return r});drawBuy()},{refetchInterval:120000});
     m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_quotes!A2:V'},function(ev){

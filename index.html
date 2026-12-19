@@ -229,6 +229,9 @@ body.fl #flightView{display:block;flex:1 1 auto;min-height:0;overflow-y:auto}
 #flightView li{margin:4px 0}
 @media(max-width:720px){#site{flex-wrap:wrap;padding:4px 8px}#site .sub{display:none}#flightView .c-hide{display:none}}
 #flightView label.f input[type=date]{width:150px}
+#flightView header select{min-height:32px;font-size:13px;background:#000;color:var(--amb);border-color:#000;max-width:260px}
+#flReqBar{margin:8px 12px 0}#flReqBar .cmd{color:#fff;background:#000;padding:0 6px;border:1px solid #555}#flReqBar button{min-height:26px;font-size:12px;margin-left:6px}
+#flReqs{list-style:none;margin:4px 0 0;padding:0;font-size:12px}#flReqs li{padding:3px 0;border-bottom:1px solid var(--line)}
 #flightView .tlab{color:var(--dim);font-size:11px}
 #flFromAp,#flToAp{max-width:240px}#flRoute{max-width:300px}
 #flBuy .verdict{font:700 18px/1.3 "IBM Plex Sans Condensed",sans-serif;margin:6px 0}
@@ -1045,7 +1048,10 @@ boot();
   <header>
     <h1>AIRLINE TICKER</h1>
     <div class="meta" id="flMeta">Loading flight prices…</div>
+    <select id="flReqTrips" aria-label="What to check" title="1 search per cabin per trip type"><option value="both">1-way + RT (8 searches)</option><option value="one_way">1-way only (4 searches)</option><option value="round_trip">RT only (4 searches)</option></select>
+    <button type="button" id="flRefresh">↻ Refresh flight prices</button>
   </header>
+  <div id="flReqBar" class="status" hidden></div>
   <div class="fv">
     <div class="soon" id="flSoon">✈ Cash prices from Google Flights for 1 adult: one way (1-way) and round trip (RT, total for both flights). Click <b>Buy ↗</b> to open that search on Google Flights, set the number of travelers there, and buy on the airline's own site yourself. The board never books anything.</div>
     <div class="bar">
@@ -1088,7 +1094,9 @@ boot();
     </section>
     <section class="box">
       <h2>HOW TO GET NEW PRICES</h2>
-      <p class="note">The board can't start a check by itself. Type <b id="flCmd">run the flight check</b> in your Claude project chat. Each route, day and cabin is 1 SerpApi search (all airlines at once), shared with the hotel checks' free 250 a month. Routes you add here are saved in the <b>flight_master</b> tab of your Hotel tracker sheet; prices are saved in <b>flight_quotes</b>.</p>
+      <p class="note"><b>Step 1:</b> pick the route, Picked day, Return day and Travelers, then press <b>↻ Refresh flight prices</b> at the top. It saves a request in the <b>flight_requests</b> tab. <b>Step 2:</b> the board can't start a check by itself, so type <b id="flCmd">run the flight check</b> in your Claude project chat. Each route, day and cabin is 1 SerpApi search (all airlines at once), shared with the hotel checks' free 250 a month. Routes you add here are saved in the <b>flight_master</b> tab of your Hotel tracker sheet; prices are saved in <b>flight_quotes</b>.</p>
+      <h3 style="margin:8px 0 0;font-size:12px;color:var(--amb)">FLIGHT REQUESTS (newest first)</h3>
+      <ul id="flReqs"><li class="note">None yet.</li></ul>
     </section>
   </div>
 </section>
