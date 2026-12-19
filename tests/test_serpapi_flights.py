@@ -52,9 +52,20 @@ class SerpApiFlightsTest(unittest.TestCase):
         h = f.to_history_rows(a, "LAX-HNL", "2027-02-10", "economy", "J-1", "2026-12-19T00:00:00Z")
         self.assertEqual([(x["price_date"], x["price_usd"]) for x in h],
                          [("2026-12-17", 240), ("2026-12-18", 231), ("2026-12-20", 199)])
-        self.assertEqual(len(f.as_sheet_row(h[0], f.HISTORY_COLUMNS)), 7)
+        self.assertEqual(len(f.as_sheet_row(h[0], f.HISTORY_COLUMNS)), 9)
         self.assertIsNone(f.to_insight_row({}, "LAX-HNL", "2027-02-10", "economy", "J-1"))
         self.assertEqual(f.to_history_rows({}, "LAX-HNL", "2027-02-10", "economy", "J-1"), [])
+
+    def test_one_way_and_round_trip_rows(self):
+        a = load("serpapi_flights_sample.json")
+        ow = f.to_rows(a, "LAX-HNL", "2027-02-10", "economy", "J-1")[0]
+        self.assertEqual((ow["trip_type"], ow["return_date"]), ("one_way", ""))
+        rt = f.to_rows(a, "LAX-HNL", "2027-02-10", "economy", "J-1", return_date="2027-02-17")[0]
+        self.assertEqual((rt["trip_type"], rt["return_date"]), ("round_trip", "2027-02-17"))
+        self.assertIn("-RT-economy-", rt["quote_id"])
+        i = f.to_insight_row(a, "LAX-HNL", "2027-02-10", "economy", "J-1", return_date="2027-02-17")
+        self.assertEqual(i["trip_type"], "round_trip")
+        self.assertEqual(f.as_sheet_row(rt)[-2:], ["round_trip", "2027-02-17"])
 
     def test_route_check(self):
         self.assertEqual(f.split_route("lax-hnl"), ("LAX", "HNL"))

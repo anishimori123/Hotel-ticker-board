@@ -4,6 +4,14 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.13.0 · 2026-12-19 · about 25 min
+- **Fix: "I don't see the price yet."** The first real check (LAX → HNL, Feb 10 2027) saved fine, but the board opened on its default picked day (about 30 days ahead, Jan 18), which had no prices. Now, when the picked day has no prices for the route, the board jumps to the nearest day that has them and says so in the top bar.
+- **All airlines found** (ticked by default): airlines that had a price that day but aren't your columns (for example United, American, Southwest) get their own column, marked +. Click + to keep one.
+- **One way and round trip:** each cell shows "1-way" and "RT" (round trip, total for both flights) when saved, each with its own Buy ↗ link. New **Return** day box (default 7 days after the picked day) and **Compare** box (One way / Round trip) that decides which price is big, sorted, and boxed green.
+- Checker: `tools/serpapi_flights.py` takes an optional return day for round trips. New columns `trip_type` and `return_date` added at the end of `flight_quotes`, `flight_insights` and `flight_price_history` (old rows count as one way). Best time to buy uses one-way prices.
+- Cost: a round trip is also 1 search per cabin, so one way + round trip for 1 route and day = 8 searches (4 cabins × 2).
+**Why:** Atsu couldn't see prices on the board and asked for one-way and round-trip prices.
+
 ## v0.12.0 · 2026-12-19 · about 40 min
 - **Route drop-downs** show the airport code, city and country (for example "LAX · Los Angeles, USA", "HNL · Honolulu, Oahu, USA (Hawaii)", "NRT · Tokyo Narita, Japan"), grouped by region. The Route box shows "LAX (USA) → NRT (Japan)".
 - **Stops:** Any, Direct (nonstop) only, or With layover only. The checker now saves each airline's cheapest nonstop and cheapest layover flight, so this needs no extra searches.

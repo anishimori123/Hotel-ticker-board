@@ -56,6 +56,11 @@ Read only, never book, never sign in, slow, stop on the first refusal, count sea
 - The board's BEST TIME TO BUY panel uses those days plus our own checks (on days we checked, our cheapest price wins). It shows the cheapest day of the week to buy and the cheapest "days before departure" range, and needs at least 14 days.
 - **Last year's prices: not available for free.** Google Flights can't search past dates, and Google's history only reaches about 60 days back. The free Amadeus Self-Service API that had a "price analysis" feature was shut down in July 2026. Real historical fare data (for example OAG) is sold to businesses and is expensive. So history starts with the first check and grows with every check.
 
+## One way and round trip (v0.13.0)
+- A round-trip search is `type=1` with `return_date`; Google Flights prices each outbound flight as the whole round-trip fare. It is still 1 search per cabin.
+- One way + round trip for 1 route and 1 day in 4 cabins = **8 searches**. With 250 free a month and about 80 kept for hotels, that is about 20 such checks a month.
+- Rows carry `trip_type` (one_way / round_trip) and `return_date`. Rows without them are one way.
+
 ## Buy link
 Each price has **Buy ↗**: the Google Flights page for that same search (`search_metadata.google_flights_url`, free with the search). On Google Flights, pick the flight, then the airline's own "Book with ..." button takes you to the airline's site. A direct link to each airline's booking page would need 1 more search per airline (SerpApi `booking_token`), so it is left out to save searches. Airline names in the table header link to each airline's home page.
 

@@ -15,6 +15,7 @@ The key is read from the SERPAPI_KEY environment variable and is never printed.
 
 Usage:
   python tools/serpapi_flights.py LAX-HNL 2027-02-10 economy J-20261219-1500
+  python tools/serpapi_flights.py LAX-HNL 2027-02-10 economy J-20261219-1500 2027-02-17   (round trip)
 prints JSON with the rows to append to flight_quotes, flight_insights and flight_price_history.
   python tools/serpapi_flights.py --left
 prints how many searches are left this month (this check is free, it is not a search).
@@ -35,6 +36,7 @@ FLIGHT_QUOTE_COLUMNS = [
     "quote_id", "observed_at", "source", "route_id", "depart_date", "cabin", "airline",
     "flight_numbers", "stops", "duration_min", "depart_time", "arrive_time", "cash_usd",
     "currency", "price_level", "booking_url", "status", "notes", "run_id", "collector",
+    "trip_type", "return_date",
 ]
 
 # Never spend the last searches: the weekly hotel check needs about 80 a month.
@@ -71,14 +73,19 @@ def split_route(route_id):
     return a, b
 
 
-def fetch(route_id, depart_date, cabin):
+def fetch(route_id, depart_date, cabin, return_date=None):
+    """One way when return_date is None, otherwise round trip (same cost: 1 search).
+    For a round trip, Google Flights prices each outbound flight as the total round-trip fare."""
     dep, arr = split_route(route_id)
-    query = urllib.parse.urlencode({
+    params = {
         "engine": "google_flights", "departure_id": dep, "arrival_id": arr,
-        "outbound_date": depart_date, "type": 2,  # 2 = one way
+        "outbound_date": depart_date, "type": 1 if return_date else 2,  # 1 = round trip, 2 = one way
         "travel_class": CABINS[cabin], "adults": 1, "currency": "USD",
         "gl": "us", "hl": "en", "api_key": _key(),
-    })
+    }
+    if return_date:
+        params["return_date"] = return_date
+    query = urllib.parse.urlencode(params)
     with urllib.request.urlopen(f"{API}?{query}", timeout=60) as r:
         return json.load(r)
 
@@ -97,17 +104,24 @@ def _time(s):
     return (s or "").split(" ")[-1]
 
 
-def to_rows(answer, route_id, depart_date, cabin, run_id, observed_at=None):
+def _trip(return_date):
+    return ("round_trip", return_date) if return_date else ("one_way", "")
+
+
+def to_rows(answer, route_id, depart_date, cabin, run_id, observed_at=None, return_date=None):
     observed_at = observed_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    trip_type, ret = _trip(return_date)
+    tag = "RT-" if return_date else ""
     url = (answer.get("search_metadata") or {}).get("google_flights_url", "")
     level = (answer.get("price_insights") or {}).get("price_level", "")
     base = {
         "observed_at": observed_at, "source": "google-flights", "route_id": route_id,
         "depart_date": depart_date, "cabin": cabin, "currency": "USD", "price_level": level,
         "booking_url": url, "run_id": run_id, "collector": "serpapi-flights-v1",
+        "trip_type": trip_type, "return_date": ret,
     }
     if answer.get("error"):
-        return [dict(base, quote_id=f"F-{run_id}-{route_id}-{cabin}-ERR", airline="", flight_numbers="",
+        return [dict(base, quote_id=f"F-{run_id}-{route_id}-{tag}{cabin}-ERR", airline="", flight_numbers="",
                      stops=None, duration_min=None, depart_time="", arrive_time="", cash_usd=None,
                      status="error", notes=f"Google Flights: {answer['error']}")]
     options = (answer.get("best_flights") or []) + (answer.get("other_flights") or [])
@@ -121,14 +135,14 @@ def to_rows(answer, route_id, depart_date, cabin, run_id, observed_at=None):
         if k not in best or o["price"] < best[k]["price"]:
             best[k] = o
     if not best:
-        return [dict(base, quote_id=f"F-{run_id}-{route_id}-{cabin}-NONE", airline="", flight_numbers="",
+        return [dict(base, quote_id=f"F-{run_id}-{route_id}-{tag}{cabin}-NONE", airline="", flight_numbers="",
                      stops=None, duration_min=None, depart_time="", arrive_time="", cash_usd=None,
                      status="no_flights", notes="Google Flights shows no priced flights for this day and cabin")]
     rows = []
     for i, ((a, _), o) in enumerate(sorted(best.items(), key=lambda kv: kv[1]["price"])):
         legs = o.get("flights") or []
         rows.append(dict(
-            base, quote_id=f"F-{run_id}-{route_id}-{cabin}-{i + 1}", airline=a,
+            base, quote_id=f"F-{run_id}-{route_id}-{tag}{cabin}-{i + 1}", airline=a,
             flight_numbers=" / ".join(l.get("flight_number", "") for l in legs),
             stops=max(len(legs) - 1, 0), duration_min=o.get("total_duration"),
             depart_time=_time((legs[0].get("departure_airport") or {}).get("time")) if legs else "",
@@ -141,11 +155,12 @@ def to_rows(answer, route_id, depart_date, cabin, run_id, observed_at=None):
 
 
 INSIGHT_COLUMNS = ["observed_at", "route_id", "depart_date", "cabin", "lowest_price", "price_level",
-                   "typical_low", "typical_high", "run_id"]
-HISTORY_COLUMNS = ["observed_at", "route_id", "depart_date", "cabin", "price_date", "price_usd", "run_id"]
+                   "typical_low", "typical_high", "run_id", "trip_type", "return_date"]
+HISTORY_COLUMNS = ["observed_at", "route_id", "depart_date", "cabin", "price_date", "price_usd", "run_id",
+                   "trip_type", "return_date"]
 
 
-def to_insight_row(answer, route_id, depart_date, cabin, run_id, observed_at=None):
+def to_insight_row(answer, route_id, depart_date, cabin, run_id, observed_at=None, return_date=None):
     """Google's own view of this search: lowest price, low/typical/high, typical range.
     Comes free with the search. None when Google shows no insights."""
     pi = answer.get("price_insights") or {}
@@ -157,11 +172,11 @@ def to_insight_row(answer, route_id, depart_date, cabin, run_id, observed_at=Non
         "route_id": route_id, "depart_date": depart_date, "cabin": cabin,
         "lowest_price": pi.get("lowest_price"), "price_level": pi.get("price_level", ""),
         "typical_low": rng[0] if len(rng) > 0 else None, "typical_high": rng[1] if len(rng) > 1 else None,
-        "run_id": run_id,
+        "run_id": run_id, "trip_type": _trip(return_date)[0], "return_date": _trip(return_date)[1],
     }
 
 
-def to_history_rows(answer, route_id, depart_date, cabin, run_id, observed_at=None):
+def to_history_rows(answer, route_id, depart_date, cabin, run_id, observed_at=None, return_date=None):
     """Google's daily price history for this route, day and cabin (about the last 60 days),
     free with the search. This is what lets the board find the best time to buy right away,
     without waiting weeks for our own checks to pile up."""
@@ -172,7 +187,8 @@ def to_history_rows(answer, route_id, depart_date, cabin, run_id, observed_at=No
             continue
         day = datetime.fromtimestamp(int(point[0]), timezone.utc).strftime("%Y-%m-%d")
         rows.append({"observed_at": observed_at, "route_id": route_id, "depart_date": depart_date,
-                     "cabin": cabin, "price_date": day, "price_usd": point[1], "run_id": run_id})
+                     "cabin": cabin, "price_date": day, "price_usd": point[1], "run_id": run_id,
+                     "trip_type": _trip(return_date)[0], "return_date": _trip(return_date)[1]})
     return rows
 
 
@@ -188,12 +204,13 @@ if __name__ == "__main__":
         print(searches_left())
         raise SystemExit
     route_id, depart_date, cabin, run_id = sys.argv[1:5]
-    answer = fetch(route_id, depart_date, cabin)
+    ret = sys.argv[5] if len(sys.argv) > 5 else None
+    answer = fetch(route_id, depart_date, cabin, ret)
     out = {
-        "flight_quotes": [as_sheet_row(r) for r in to_rows(answer, route_id, depart_date, cabin, run_id)],
+        "flight_quotes": [as_sheet_row(r) for r in to_rows(answer, route_id, depart_date, cabin, run_id, return_date=ret)],
         "flight_insights": [as_sheet_row(r, INSIGHT_COLUMNS) for r in
-                            [to_insight_row(answer, route_id, depart_date, cabin, run_id)] if r],
+                            [to_insight_row(answer, route_id, depart_date, cabin, run_id, return_date=ret)] if r],
         "flight_price_history": [as_sheet_row(r, HISTORY_COLUMNS) for r in
-                                 to_history_rows(answer, route_id, depart_date, cabin, run_id)],
+                                 to_history_rows(answer, route_id, depart_date, cabin, run_id, return_date=ret)],
     }
     print(json.dumps(out))
