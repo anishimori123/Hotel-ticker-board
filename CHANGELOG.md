@@ -4,6 +4,12 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.10.0 · 2026-12-19 · about 35 min
+- The page is now **Ticker price/points** with two tabs at the top: **🏨 Hotels** and **✈ Airline Ticker**. The Hotels tab is the same board as before (v0.9.14 brand colors kept). The board remembers the last tab you used, and a link ending in `#flights` opens the Airline tab.
+- The Airline Ticker tab is a **plan preview** with no prices yet: a route box, a date range with one picked day, and a table with cabins as rows (Economy, Premium economy, Business, First) and airlines as columns (Delta, Alaska, Hawaiian, JAL, ANA, ZIPAIR). "+ Add column" adds another airline and × removes one (saved in this browser only). Screenshot: `v0.10.0-airline-tab.png`.
+- New `docs/FLIGHTS-PLAN.md`: the airline plan (SerpApi Google Flights for cash, search budget, sheet tabs, honest notes). Nothing is checked or saved for flights until Atsu OKs it.
+**Why:** Atsu asked to keep the hotel ticker as one tab and add an Airline Ticker tab, with airline columns to compare, a date range with one picked day, and economy plus higher cabins.
+
 ## v0.9.14 · 2026-12-19 · about 10 min
 - Embassy Suites hotels are now **pink** and Hilton Grand Vacations (HGV) hotels are **blue**: the hotel name and its grey brand label in the table, and the brand name in the BRANDS box. Other hotels keep their normal colors. Screenshot: `v0.9.14-brand-colors.png`.
 - Note: v0.9.13 (progress bar in the REFRESH QUEUE) is on the private board only and is not copied into this repo yet. This repo change adds only the brand colors on top of v0.9.12.

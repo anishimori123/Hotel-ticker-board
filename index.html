@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hotel ticker</title>
+<title>Ticker price/points</title>
 <meta name="claude:search" content="A dark trading-terminal style board for hotel prices. Hotels are grouped by region like stock exchanges, with cash price, points price and cents per point, and green or red arrows showing whether each price went down or up since the last check. It reads its history from a Google Sheet and has a refresh button, trend lines and a hotel list you can edit. Similar to a stock ticker or market watch screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
@@ -209,10 +209,38 @@ th.c-cash{color:var(--ink)}th.c-pts{color:var(--blue)}
 #bal b{color:var(--amb);font-weight:600}
 @media(max-width:900px){.c-hl{display:none}}
 @media(max-width:720px){.c-nm,.c-tm,.c-tr,.c-pc,.c-pp,.fk{display:none}td,th{padding:5px 4px}table{font-size:12.5px}.wd{display:none}#q{width:100%}}
+/* v0.10.0: top bar with two tabs, Hotels and Airline Ticker */
+#site{flex:none;display:flex;align-items:center;gap:10px;padding:0 10px;background:#000;border-bottom:1px solid var(--amb);min-height:32px}
+#site b.brand{color:var(--amb);font:700 14px/1 "IBM Plex Sans Condensed",sans-serif;letter-spacing:.06em;white-space:nowrap;background:none;padding:0;border:0}
+#site [role=tablist]{display:flex;gap:4px}
+#site [role=tab]{min-height:28px;font-size:13px;font-weight:600;padding:0 12px;background:transparent;border:1px solid #333;color:var(--dim)}
+#site [role=tab][aria-selected=true]{background:var(--amb);border-color:var(--amb);color:#000}
+#site .sub{color:var(--dim);font-size:11px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#flightView{display:none}
+body.fl>.top2,body.fl>main,body.fl>footer{display:none!important}
+body.fl #flightView{display:block;flex:1 1 auto;min-height:0;overflow-y:auto}
+#flightView header h1{font-size:18px}
+#flightView .fv{padding:8px 12px}
+#flightView .soon{border:1px dashed var(--amb);background:var(--hdr);padding:8px 10px;margin:8px 0;font-size:13px}
+#flightView table{width:100%;border-collapse:collapse;font-size:13px}
+#flightView th{color:var(--amb);text-align:left;font-size:12px;padding:6px;border-bottom:1px solid var(--line);background:var(--pan)}
+#flightView td{text-align:left;padding:10px 6px;color:var(--dim);border-bottom:1px solid var(--line)}
+#flightView ol{margin:6px 0 0 18px;padding:0;font-family:"IBM Plex Sans Condensed",sans-serif;font-size:14px}
+#flightView li{margin:4px 0}
+@media(max-width:720px){#site{flex-wrap:wrap;padding:4px 8px}#site .sub{display:none}#flightView .c-hide{display:none}}
+#flightView label.f input[type=date]{width:150px}
 </style>
 </head>
 <body>
-<div class="top2"><div class="topL">
+<nav id="site" aria-label="Ticker price/points">
+  <b class="brand">TICKER · PRICE / POINTS</b>
+  <div role="tablist" aria-label="Board">
+    <button type="button" role="tab" id="tabHotels" aria-controls="hotelView" aria-selected="true">🏨 Hotels</button>
+    <button type="button" role="tab" id="tabFlights" aria-controls="flightView" aria-selected="false">✈ Airline Ticker</button>
+  </div>
+  <span class="sub" id="siteSub">Hotels: cash, points and ¢/pt</span>
+</nav>
+<div class="top2" id="hotelView"><div class="topL">
 <header>
   <h1>HOTEL TICKER</h1>
   <div class="meta"><span id="clock"></span> · <span id="fresh">Loading prices…</span></div>
@@ -999,6 +1027,104 @@ async function addHotel(e){
 }
 boot();
 }
+</script>
+<section id="flightView" role="tabpanel" aria-labelledby="tabFlights">
+  <header>
+    <h1>AIRLINE TICKER</h1>
+    <div class="meta">Plan preview · no prices yet · waiting on Atsu's OK and routes</div>
+  </header>
+  <div class="fv">
+    <div class="soon">✈ Plan preview. No flight prices are checked or saved yet, and no searches are used. The Hotels tab works exactly as before.</div>
+    <div class="bar">
+      <label class="f">Route <input id="flRoute" type="text" value="LAX → HNL" style="width:130px" aria-label="Route, from and to airports"></label>
+      <label class="f">Dates from <input id="flFrom" type="date"></label>
+      <label class="f">to <input id="flTo" type="date"></label>
+      <label class="f">Picked day <input id="flPick" type="date"></label>
+    </div>
+    <div class="bar">
+      <label class="f">Add airline <input id="flAdd" type="text" placeholder="e.g. United" style="width:150px"></label>
+      <button type="button" id="flAddBtn">+ Add column</button>
+      <span class="note" style="margin:0">Airlines are columns so you can compare them side by side. Click × to remove one. Saved in this browser only.</span>
+    </div>
+    <div class="scroll"><table aria-label="Flight prices by cabin and airline (preview)">
+      <thead><tr id="flHead"></tr></thead>
+      <tbody id="flBody"></tbody>
+    </table></div>
+    <p class="note">Each cell will show cash $ (white) and, if we add miles later, miles in blue. Green ▼ cheaper than the last check, red ▲ pricier. "—" means that airline doesn't sell that cabin on this route.</p>
+    <section class="box">
+      <h2>STILL NEEDED FROM YOU</h2>
+      <ol>
+        <li>Which routes? From and to airports, for example LAX → HNL, SFO → NRT.</li>
+        <li>Cash only for now, or also airline miles later?</li>
+        <li>Your OK on the plan, then I build it.</li>
+      </ol>
+    </section>
+    <section class="box">
+      <h2>HOW PRICES WILL BE CHECKED (PLAN)</h2>
+      <p class="note">Cash prices: Google Flights through SerpApi. 1 search = 1 route, 1 day, 1 cabin, and it covers all airlines at once. So 1 route on the picked day in 4 cabins = 4 searches. The free plan's 250 searches a month are shared with the hotel checks (the weekly hotel check uses about 80). Miles prices are not in Google Flights, so they need a separate plan. Prices are saved in new sheet tabs <b>flight_master</b> and <b>flight_quotes</b> (append only), never mixed into the hotel tabs. Same rules as hotels: read only, never book, never sign in, slow, stop on the first refusal.</p>
+    </section>
+  </div>
+</section>
+<script>
+(function(){
+  var tabs={hotels:document.getElementById('tabHotels'),flights:document.getElementById('tabFlights')};
+  var subs={hotels:'Hotels: cash, points and ¢/pt',flights:'Flights: plan preview, no prices yet'};
+  function show(k,save){
+    document.body.classList.toggle('fl',k==='flights');
+    for(var t in tabs){tabs[t].setAttribute('aria-selected',t===k?'true':'false');tabs[t].tabIndex=t===k?0:-1}
+    document.getElementById('siteSub').textContent=subs[k];
+    if(save){try{localStorage.setItem('tickerTab',k)}catch(e){}}
+  }
+  tabs.hotels.addEventListener('click',function(){show('hotels',true)});
+  tabs.flights.addEventListener('click',function(){show('flights',true)});
+  document.querySelector('#site [role=tablist]').addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var k=document.body.classList.contains('fl')?'hotels':'flights';show(k,true);tabs[k].focus();e.preventDefault()}
+  });
+  var start='hotels';
+  if(location.hash==='#flights')start='flights';
+  else{try{if(localStorage.getItem('tickerTab')==='flights')start='flights'}catch(e){}}
+  show(start,false);
+
+  // Airline columns (preview). Saved in this browser only.
+  var DEF=['Delta','Alaska','Hawaiian','JAL','ANA','ZIPAIR'];
+  var CABINS=['Economy','Premium economy','Business','First'];
+  var air;
+  try{air=JSON.parse(localStorage.getItem('flAirlines')||'null')}catch(e){}
+  if(!Array.isArray(air)||!air.length)air=DEF.slice();
+  function save(){try{localStorage.setItem('flAirlines',JSON.stringify(air))}catch(e){}}
+  function el(tag,txt,cls){var n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n}
+  function draw(){
+    var h=document.getElementById('flHead'),b=document.getElementById('flBody');
+    h.textContent='';b.textContent='';
+    h.appendChild(el('th','CABIN'));
+    air.forEach(function(a,i){
+      var th=el('th',a.toUpperCase()+' ');
+      var x=el('button','×');x.type='button';x.setAttribute('aria-label','Remove '+a);
+      x.style.cssText='min-height:20px;padding:0 5px;font-size:12px;background:none;border:0;color:var(--dim)';
+      x.addEventListener('click',function(){air.splice(i,1);save();draw()});
+      th.appendChild(x);h.appendChild(th);
+    });
+    CABINS.forEach(function(c){
+      var tr=el('tr');tr.appendChild(el('td',c));
+      air.forEach(function(){tr.appendChild(el('td','—'))});
+      b.appendChild(tr);
+    });
+  }
+  function add(){
+    var i=document.getElementById('flAdd'),v=i.value.trim().slice(0,30);
+    if(v&&air.map(function(a){return a.toLowerCase()}).indexOf(v.toLowerCase())<0){air.push(v);save();draw()}
+    i.value='';
+  }
+  document.getElementById('flAddBtn').addEventListener('click',add);
+  document.getElementById('flAdd').addEventListener('keydown',function(e){if(e.key==='Enter')add()});
+  // date range with one picked day: the picked day stays inside the range
+  var f=document.getElementById('flFrom'),t=document.getElementById('flTo'),p=document.getElementById('flPick');
+  function iso(d){return d.toISOString().slice(0,10)}
+  var now=new Date();f.value=iso(new Date(now.getTime()+30*864e5));t.value=iso(new Date(now.getTime()+60*864e5));p.value=f.value;
+  function clamp(){p.min=f.value;p.max=t.value;if(t.value<f.value)t.value=f.value;if(p.value<f.value)p.value=f.value;if(p.value>t.value)p.value=t.value}
+  [f,t,p].forEach(function(n){n.addEventListener('change',clamp)});clamp();
+  draw();
+})();
 </script>
 </body>
 </html>
