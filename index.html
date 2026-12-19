@@ -1031,15 +1031,22 @@ boot();
 <section id="flightView" role="tabpanel" aria-labelledby="tabFlights">
   <header>
     <h1>AIRLINE TICKER</h1>
-    <div class="meta">Plan preview · no prices yet · waiting on Atsu's OK and routes</div>
+    <div class="meta">Plan preview · no prices yet · waiting on Atsu's OK</div>
   </header>
   <div class="fv">
     <div class="soon">✈ Plan preview. No flight prices are checked or saved yet, and no searches are used. The Hotels tab works exactly as before.</div>
     <div class="bar">
-      <label class="f">Route <input id="flRoute" type="text" value="LAX → HNL" style="width:130px" aria-label="Route, from and to airports"></label>
+      <label class="f">Route <select id="flRoute"></select></label>
+      <label class="f">New route <input id="flFromAp" type="text" maxlength="3" placeholder="LAX" style="width:64px;text-transform:uppercase" aria-label="From airport code"></label>
+      <label class="f">→ <input id="flToAp" type="text" maxlength="3" placeholder="HNL" style="width:64px;text-transform:uppercase" aria-label="To airport code"></label>
+      <button type="button" id="flRouteAdd">+ Add route</button>
+      <button type="button" id="flRouteDel" title="Remove the route shown in the Route box">Remove route</button>
+    </div>
+    <div class="bar">
       <label class="f">Dates from <input id="flFrom" type="date"></label>
       <label class="f">to <input id="flTo" type="date"></label>
       <label class="f">Picked day <input id="flPick" type="date"></label>
+      <label class="f" title="What 1 Chase Ultimate Rewards point is worth to you, in cents. 1.0 = Chase Travel normal rate. 1.25 = old Sapphire Preferred rate for older points. Up to 1.5 or 1.75 with Points Boost on some flights.">Chase ¢/pt <input id="flUr" type="number" min="0.5" max="3" step="0.05" value="1.0"></label>
     </div>
     <div class="bar">
       <label class="f">Add airline <input id="flAdd" type="text" placeholder="e.g. United" style="width:150px"></label>
@@ -1050,13 +1057,13 @@ boot();
       <thead><tr id="flHead"></tr></thead>
       <tbody id="flBody"></tbody>
     </table></div>
-    <p class="note">Each cell will show cash $ (white) and, if we add miles later, miles in blue. Green ▼ cheaper than the last check, red ▲ pricier. "—" means that airline doesn't sell that cabin on this route.</p>
+    <p class="note">Each cell will show cash $ (white) and, under it in blue, about how many Chase Sapphire points the same ticket would cost through Chase Travel (cash ÷ your Chase ¢/pt). Example: $400 at 1.0 ¢/pt ≈ 40,000 pts; at 1.25 ≈ 32,000 pts. Green ▼ cheaper than the last check, red ▲ pricier. "—" means that airline doesn't sell that cabin on this route.</p>
     <section class="box">
       <h2>STILL NEEDED FROM YOU</h2>
       <ol>
-        <li>Which routes? From and to airports, for example LAX → HNL, SFO → NRT.</li>
-        <li>Cash only for now, or also airline miles later?</li>
-        <li>Your OK on the plan, then I build it.</li>
+        <li>Pick routes yourself with the Route box (done in this preview, saved in this browser).</li>
+        <li>Cash only for now, with a Chase points estimate (done in this preview).</li>
+        <li>Your OK on the plan, then I build the price checks.</li>
       </ol>
     </section>
     <section class="box">
@@ -1123,6 +1130,26 @@ boot();
   var now=new Date();f.value=iso(new Date(now.getTime()+30*864e5));t.value=iso(new Date(now.getTime()+60*864e5));p.value=f.value;
   function clamp(){p.min=f.value;p.max=t.value;if(t.value<f.value)t.value=f.value;if(p.value<f.value)p.value=f.value;if(p.value>t.value)p.value=t.value}
   [f,t,p].forEach(function(n){n.addEventListener('change',clamp)});clamp();
+  // Routes: chosen in the Route box, saved in this browser only (later: flight_master sheet tab)
+  var rs=document.getElementById('flRoute'),routes;
+  try{routes=JSON.parse(localStorage.getItem('flRoutes')||'null')}catch(e){}
+  if(!Array.isArray(routes)||!routes.length)routes=['LAX-HNL'];
+  function saveR(){try{localStorage.setItem('flRoutes',JSON.stringify(routes))}catch(e){}}
+  function drawR(sel){rs.textContent='';routes.forEach(function(r){var o=el('option',r.replace('-',' → '));o.value=r;rs.appendChild(o)});if(sel)rs.value=sel}
+  document.getElementById('flRouteAdd').addEventListener('click',function(){
+    var a=document.getElementById('flFromAp'),b=document.getElementById('flToAp');
+    var x=a.value.trim().toUpperCase(),y=b.value.trim().toUpperCase();
+    if(!/^[A-Z]{3}$/.test(x)||!/^[A-Z]{3}$/.test(y)||x===y){a.focus();return}
+    var r=x+'-'+y;if(routes.indexOf(r)<0){routes.push(r);saveR()}
+    drawR(r);a.value='';b.value='';
+  });
+  document.getElementById('flRouteDel').addEventListener('click',function(){
+    if(routes.length<2)return;routes.splice(routes.indexOf(rs.value),1);saveR();drawR();
+  });
+  drawR();
+  var ur=document.getElementById('flUr');
+  try{var u=localStorage.getItem('flUr');if(u)ur.value=u}catch(e){}
+  ur.addEventListener('change',function(){try{localStorage.setItem('flUr',ur.value)}catch(e){}});
   draw();
 })();
 </script>

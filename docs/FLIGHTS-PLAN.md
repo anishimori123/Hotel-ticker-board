@@ -1,6 +1,6 @@
 # Airline Ticker plan (draft, not built)
 
-Status: **plan only, waiting on Atsu's OK and routes.** The tab exists on the board as a preview (v0.10.0). No flight prices are checked or saved yet, and no SerpApi searches are used.
+Status: **plan only, waiting on Atsu's OK.** The tab exists on the board as a preview (v0.10.0). No flight prices are checked or saved yet, and no SerpApi searches are used.
 
 ## What Atsu asked for (Dec 19 2026)
 - Keep the hotel ticker as one tab. Add a second tab, **Airline Ticker**. The page title is **Ticker price/points**.
@@ -8,9 +8,20 @@ Status: **plan only, waiting on Atsu's OK and routes.** The tab exists on the bo
 - A **date range**, with **one picked day** inside it that gets priced.
 - Prices for **economy and higher cabins** (premium economy, business, first).
 
+## Atsu's answers (Dec 19 2026)
+- **Routes:** chosen by Atsu in a **Route box** on the board (pick a saved route, or type From and To airport codes and press + Add route). For now saved in the browser; once built, routes live in `flight_master`.
+- **Cash only for now.** No airline miles.
+- **Chase Sapphire Preferred points:** each cell also shows about how many Chase Ultimate Rewards points the same ticket would cost through Chase Travel: cash ÷ Chase ¢/pt. The **Chase ¢/pt** box defaults to 1.0. No extra searches needed.
+
+## Chase Sapphire Preferred: what a point is worth on flights (checked Dec 19 2026)
+- Chase Travel normal rate: **1.0 ¢ per point**.
+- **Points Boost:** up to 1.5 ¢ on select flights (e.g. premium economy) and up to 1.75 ¢ on business/first with select airlines, so far mostly United and Air Canada, so probably not most of Atsu's airlines. Sources: https://www.chase.com/travel/guide/tips/preferred-update and https://thepointsguy.com/credit-cards/chase-sapphire-preferred-card-points-boost/
+- **Old 1.25 ¢ rate:** cardholders who applied before June 23 2025 can use 1.25 ¢ for points earned before Oct 26 2025, until Oct 26 2027 (The Points Guy, same link).
+- Transferring points to airline programs can be worth more, but that is a miles price, which is out of scope for now.
+
 ## Board layout
 - Top of the page: `TICKER · PRICE / POINTS` with two tabs, **🏨 Hotels** and **✈ Airline Ticker**. The board remembers the last tab (this browser only). `#flights` at the end of the link opens the Airline tab.
-- Airline tab: route box, date range (from, to), picked day (always inside the range), then a table:
+- Airline tab: Route box (pick or add a route), Chase ¢/pt box, date range (from, to), picked day (always inside the range), then a table:
   - rows = cabin (Economy, Premium economy, Business, First)
   - columns = airlines, with `+ Add column` and `×` to remove (saved in this browser only)
   - each cell = cheapest cash price for that airline and cabin on the picked day, green ▼ / red ▲ against the last check. "—" = that airline doesn't sell that cabin on that route.
@@ -35,6 +46,4 @@ Status: **plan only, waiting on Atsu's OK and routes.** The tab exists on the bo
 Read only, never book, never sign in, slow, stop on the first refusal, count searches before running.
 
 ## Still needed from Atsu
-1. Which routes (from and to airports)?
-2. Cash only for now, or also miles later?
-3. OK on this plan.
+1. OK on this plan. Then: create `flight_master` and `flight_quotes`, write the SerpApi flights collector with tests, and do 1 test search (economy, 1 route) to confirm ZIPAIR and Hawaiian show up.

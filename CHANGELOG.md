@@ -4,6 +4,12 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.10.1 · 2026-12-19 · about 10 min
+- Airline Ticker preview: the **Route box** is now a list you control. Type From and To airport codes (for example SFO and NRT) and press **+ Add route**, or press **Remove route**. Saved in this browser only for now.
+- New **Chase ¢/pt** box (default 1.0). Once prices exist, each cell shows cash $ and about how many Chase Sapphire Preferred points the same ticket costs through Chase Travel (cash ÷ ¢/pt).
+- `docs/FLIGHTS-PLAN.md` updated with Atsu's answers and the current Chase point values.
+**Why:** Atsu asked to choose routes in a box, said cash only for now, and wants to see the cost in Chase Sapphire Preferred points.
+
 ## v0.10.0 · 2026-12-19 · about 35 min
 - The page is now **Ticker price/points** with two tabs at the top: **🏨 Hotels** and **✈ Airline Ticker**. The Hotels tab is the same board as before (v0.9.14 brand colors kept). The board remembers the last tab you used, and a link ending in `#flights` opens the Airline tab.
 - The Airline Ticker tab is a **plan preview** with no prices yet: a route box, a date range with one picked day, and a table with cabins as rows (Economy, Premium economy, Business, First) and airlines as columns (Delta, Alaska, Hawaiian, JAL, ANA, ZIPAIR). "+ Add column" adds another airline and × removes one (saved in this browser only). Screenshot: `v0.10.0-airline-tab.png`.
