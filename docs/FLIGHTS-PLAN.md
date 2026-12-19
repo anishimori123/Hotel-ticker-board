@@ -1,6 +1,6 @@
-# Airline Ticker plan (draft, not built)
+# Airline Ticker plan
 
-Status: **plan only, waiting on Atsu's OK.** The tab exists on the board as a preview (v0.10.0). No flight prices are checked or saved yet, and no SerpApi searches are used.
+Status (Dec 19 2026, v0.11.0): **Atsu OK'd the plan. Built:** sheet tabs `flight_master` and `flight_quotes`, the checker `tools/serpapi_flights.py` (with tests), and the board reads the saved prices. **Not done yet:** the first test search, because the `SERPAPI_KEY` is not in this project's cloud environment.
 
 ## What Atsu asked for (Dec 19 2026)
 - Keep the hotel ticker as one tab. Add a second tab, **Airline Ticker**. The page title is **Ticker price/points**.
@@ -45,5 +45,14 @@ Status: **plan only, waiting on Atsu's OK.** The tab exists on the board as a pr
 ## Safety rules (same as hotels)
 Read only, never book, never sign in, slow, stop on the first refusal, count searches before running.
 
-## Still needed from Atsu
-1. OK on this plan. Then: create `flight_master` and `flight_quotes`, write the SerpApi flights collector with tests, and do 1 test search (economy, 1 route) to confirm ZIPAIR and Hawaiian show up.
+## How a flight check runs
+1. Atsu types `run the flight check LAX-HNL 2027-02-10` (route and day from the board) in the project chat.
+2. Claude checks searches left first (`python tools/serpapi_flights.py --left`, free) and stops if fewer than 80 would be left for the hotels after the check.
+3. One search per cabin: `python tools/serpapi_flights.py LAX-HNL 2027-02-10 economy <run_id>`, then `premium_economy`, `business`, `first`. Each prints one row per airline (cheapest flight of that airline).
+4. The rows are appended to `flight_quotes` (never edited or deleted). The board shows them within a minute.
+
+## Buy link
+Each price has **Buy ↗**: the Google Flights page for that same search (`search_metadata.google_flights_url`, free with the search). On Google Flights, pick the flight, then the airline's own "Book with ..." button takes you to the airline's site. A direct link to each airline's booking page would need 1 more search per airline (SerpApi `booking_token`), so it is left out to save searches. Airline names in the table header link to each airline's home page.
+
+## Still needed
+1. Put the SerpApi key in this project's cloud environment (variable name `SERPAPI_KEY`), then do 1 test search (economy, 1 route) to confirm ZIPAIR and Hawaiian show up.

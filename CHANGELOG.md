@@ -4,6 +4,17 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.11.0 · 2026-12-19 · about 45 min
+- **Airline Ticker now reads real saved prices** from two new tabs in the Hotel tracker sheet: `flight_master` (routes) and `flight_quotes` (prices, append only). Each cell shows cash $, green ▼ / red ▲ against the last check, about how many Chase points, nonstop or stops, the departure time, and a **Buy ↗** link.
+- **Buy ↗** opens the same search on Google Flights. Pick the flight there and use the airline's own booking button. The board never books.
+- Airline names in the header link to each airline's website.
+- **+ Add route** on the private board also saves the route to `flight_master`. Remove route hides it on this board only (set track to No in the sheet to stop checks).
+- "Days with saved prices in this range" buttons jump the picked day to a day that already has prices. Dates, route and Chase ¢/pt are remembered in this browser.
+- New `tools/serpapi_flights.py` (Google Flights through SerpApi, one row per airline, cheapest first, keeps 80 searches for hotels) and `tests/test_serpapi_flights.py`.
+- The flight tab code moved to its own file, `flights.js`.
+- Not done: the first real search, because the SerpApi key is not in this project's cloud environment yet.
+**Why:** Atsu OK'd the plan and asked for a link to buy the ticket on the site.
+
 ## v0.10.1 · 2026-12-19 · about 10 min
 - Airline Ticker preview: the **Route box** is now a list you control. Type From and To airport codes (for example SFO and NRT) and press **+ Add route**, or press **Remove route**. Saved in this browser only for now.
 - New **Chase ¢/pt** box (default 1.0). Once prices exist, each cell shows cash $ and about how many Chase Sapphire Preferred points the same ticket costs through Chase Travel (cash ÷ ¢/pt).
