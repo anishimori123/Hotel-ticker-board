@@ -4,6 +4,11 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.9.14 · 2026-12-19 · about 10 min
+- Embassy Suites hotels are now **pink** and Hilton Grand Vacations (HGV) hotels are **blue**: the hotel name and its grey brand label in the table, and the brand name in the BRANDS box. Other hotels keep their normal colors. Screenshot: `v0.9.14-brand-colors.png`.
+- Note: v0.9.13 (progress bar in the REFRESH QUEUE) is on the private board only and is not copied into this repo yet. This repo change adds only the brand colors on top of v0.9.12.
+**Why:** Atsu asked to spot Embassy Suites and HGV hotels quickly on the board.
+
 ## v0.9.12 · 2026-12-18 · about 15 min
 - The board says plainly when a request is saved but not running. A red NOT STARTED bar tells you to type "run the hotel refresh" in your Claude project chat, and has a Copy words button. When a check is really running, the bar changes to PRICE CHECK.
 - The queue no longer shows "done about" times for requests that haven't started. It shows "saved, NOT STARTED · about N min once started".
