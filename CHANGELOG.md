@@ -4,6 +4,12 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.15.0 · 2026-12-19 · about 15 min
+- **Leave … to …** boxes: pick a departure time window (by hour, for example 8:00 AM to 9:59 AM). Left on "Any time", the board shows the cheapest flight at any time of day. The table only shows flights leaving inside the window.
+- Refresh saves the window in a new `depart_times` column in `flight_requests` (for example "8,9", or "any"), and the words to type include it ("… leaving 8:00 AM to 9:59 AM").
+- Checker: `--times=8,9` passes SerpApi's `outbound_times`, so Google Flights searches only inside the window (no extra searches). The rows' notes say which window was searched.
+**Why:** Atsu asked to choose a departure time range, and to default to the cheapest when nothing is picked.
+
 ## v0.14.0 · 2026-12-19 · about 15 min
 - **↻ Refresh flight prices** button at the top of the Airline Ticker tab, with a box to pick what to check: 1-way + RT (8 searches), 1-way only (4) or RT only (4). It saves a request (route, picked day, return day, travelers, trips) in a new sheet tab **flight_requests**, separate from the hotel `Board requests`.
 - After saving, a bar says NOT STARTED and shows the words to type in the Claude project chat, with a Copy words button. A FLIGHT REQUESTS list shows the newest requests and their status.

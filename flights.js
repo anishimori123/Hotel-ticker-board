@@ -1,4 +1,4 @@
-/* Airline Ticker tab and the Hotels | Airline Ticker switch (v0.14.0). */
+/* Airline Ticker tab and the Hotels | Airline Ticker switch (v0.15.0). */
 (function(){
   var tabs={hotels:document.getElementById('tabHotels'),flights:document.getElementById('tabFlights')};
   var subs={hotels:'Hotels: cash, points and ¢/pt',flights:'Flights: cash and Chase points'};
@@ -109,6 +109,22 @@
   var paxIn=$f('flPax');paxIn.value=ls('flPaxV',1);
   function paxN(){var n=parseInt(paxIn.value,10);return n>=1&&n<=9?n:1}
   paxIn.addEventListener('change',function(){paxIn.value=paxN();lsSet('flPaxV',paxN());draw()});
+  // Departure time window (hours 0-23). From "Any time" to "Any time" = no limit = cheapest at any time.
+  var tFrom=$f('flTimeFrom'),tTo=$f('flTimeTo');
+  function hourLabel(h){var ap=h<12?'AM':'PM',x=h%12||12;return x+':00 '+ap}
+  (function(){var o=el('option','Any time');o.value='';tFrom.appendChild(o);o=el('option','Any time');o.value='';tTo.appendChild(o);
+    for(var hh=0;hh<24;hh++){var a=el('option',hourLabel(hh));a.value=hh;tFrom.appendChild(a);var b=el('option',hourLabel(hh).replace(':00',':59'));b.value=hh;tTo.appendChild(b)}})();
+  tFrom.value=ls('flTFromV','');tTo.value=ls('flTToV','');
+  function timeWin(){ // [from,to] hours, or null for any time
+    if(tFrom.value===''&&tTo.value==='')return null;
+    var a=tFrom.value===''?0:+tFrom.value,b=tTo.value===''?23:+tTo.value;
+    if(b<a){var c=a;a=b;b=c}return [a,b];
+  }
+  function inWindow(timeStr,w){ // timeStr like "7:57" or "07:57"
+    if(!w)return true;var hh=parseInt(String(timeStr||'').split(':')[0],10);
+    return !isNaN(hh)&&hh>=w[0]&&hh<=w[1];
+  }
+  [tFrom,tTo].forEach(function(x){x.addEventListener('change',function(){lsSet('flTFromV',tFrom.value);lsSet('flTToV',tTo.value);draw()})});
   var stopsSel=$f('flStops'),sortSel=$f('flSort');
   stopsSel.value=ls('flStopsV','any');sortSel.value=ls('flSortV','cheap');
   stopsSel.addEventListener('change',function(){lsSet('flStopsV',stopsSel.value);draw()});
@@ -125,7 +141,8 @@
     var h=$f('flHead'),b=$f('flBody'),route=rs.value,day=p.value,ret=rt.value,cpp=parseFloat(ur.value)||1,pax=paxN(),main=tripSel.value;
     h.textContent='';b.textContent='';
     var forRoute=quotes.filter(function(q){return q.route_id.toUpperCase()===route&&q.status==='ok'&&q.cash>0});
-    var forDay=forRoute.filter(function(q){return q.depart_date===day&&stopsOk(q)&&(tripOf(q)==='one_way'||q.return_date===ret)});
+    var tw=timeWin();
+    var forDay=forRoute.filter(function(q){return q.depart_date===day&&stopsOk(q)&&inWindow(q.depart_time,tw)&&(tripOf(q)==='one_way'||q.return_date===ret)});
     // airlines: your columns, plus any other airline with a price that day (if ticked)
     var cols=air.slice();
     if(allAir.checked)forDay.forEach(function(q){
@@ -189,7 +206,7 @@
       ds.forEach(function(d){var bt=el('button',d.slice(5).replace('-','/'));bt.type='button';bt.style.cssText='min-height:24px;font-size:12px;padding:0 6px;margin:0 4px 2px 0'+(d===day?';background:var(--amb);color:#000':'');
         bt.addEventListener('click',function(){p.value=d;clamp();draw()});dl.appendChild(bt)})}
     else dl.textContent='No saved prices for '+routeLabel(route)+' in this date range yet.';
-    $f('flCmd').textContent='run the flight check '+route+' '+day+(main==='round_trip'?' round trip back '+ret:'');
+    $f('flCmd').textContent=cmdFor(route,day,ret,main==='round_trip'?'both':'one_way');
     drawBuy();
   }
   // ---- Best time to buy: analysis of price history ----
@@ -271,7 +288,7 @@
   var reqs=[],reqTrips=$f('flReqTrips');reqTrips.value=ls('flReqTripsV','both');
   reqTrips.addEventListener('change',function(){lsSet('flReqTripsV',reqTrips.value)});
   function nowStamp(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
-  function cmdFor(route,day,ret,trips){return 'run the flight check '+route+' '+day+(trips!=='one_way'?' round trip back '+ret:'')}
+  function cmdFor(route,day,ret,trips){var w=timeWin();return 'run the flight check '+route+' '+day+(trips!=='one_way'?' round trip back '+ret:'')+(w?' leaving '+hourLabel(w[0])+' to '+hourLabel(w[1]).replace(':00',':59'):'')}
   function reqBar(text,cmd){
     var b=$f('flReqBar');b.textContent='';b.hidden=false;b.appendChild(document.createTextNode(text+' '));
     if(cmd){var c=el('span',cmd,'cmd');b.appendChild(c);
@@ -286,7 +303,7 @@
     var n=trips==='both'?8:4,cmd=cmdFor(route,day,ret,trips);
     if(!mcp){reqBar('This view-only board cannot save requests. To check prices, type in your Claude project chat:',cmd);return}
     var btn=$f('flRefresh');btn.disabled=true;
-    mcp.callTool(GS,'append_values',{spreadsheetId:SHEET,range:'flight_requests!A1',values:[[nowStamp(),route,day,trips==='one_way'?'':ret,trips,'economy,premium_economy,business,first',pax,n,'pending','','Saved from the board']]})
+    mcp.callTool(GS,'append_values',{spreadsheetId:SHEET,range:'flight_requests!A1',values:[[nowStamp(),route,day,trips==='one_way'?'':ret,trips,'economy,premium_economy,business,first',pax,n,'pending','','Saved from the board',timeWin()?timeWin().join(','):'any']]})
       .then(function(){
         reqs.unshift([nowStamp(),route,day,trips==='one_way'?'':ret,trips,'',String(pax),String(n),'pending','','']);drawReqs();
         reqBar('Saved, NOT STARTED. Step 2: type these words in your Claude project chat to start it ('+n+' searches):',cmd);
@@ -302,7 +319,7 @@
       var st=String(r[8]||'pending').toLowerCase(),trips={both:'1-way + RT',one_way:'1-way',round_trip:'RT'}[r[4]]||r[4];
       var li=el('li');var b=el('b',st==='pending'?'NOT STARTED':st.toUpperCase());
       b.style.color=st==='done'?'var(--dn)':st==='pending'?'#ff7a82':'var(--amb)';li.appendChild(b);
-      li.appendChild(document.createTextNode(' · '+routeLabel(String(r[1]).toUpperCase())+' · '+fmtDay(String(r[2]))+(r[3]?' → back '+fmtDay(String(r[3])):'')+' · '+trips+' · '+(r[6]||1)+' traveler'+(String(r[6])==='1'||!r[6]?'':'s')+' · saved '+r[0]+(r[9]?' · '+r[9]:'')));
+      li.appendChild(document.createTextNode(' · '+routeLabel(String(r[1]).toUpperCase())+' · '+fmtDay(String(r[2]))+(r[3]?' → back '+fmtDay(String(r[3])):'')+' · '+trips+' · '+(r[6]||1)+' traveler'+(String(r[6])==='1'||!r[6]?'':'s')+(r[11]&&r[11]!=='any'?' · leave '+String(r[11]).replace(',','–')+'h':'')+' · saved '+r[0]+(r[9]?' · '+r[9]:'')));
       ul.appendChild(li);
     });
   }
@@ -312,7 +329,7 @@
     if(!m){setMeta('View only · flight prices are on the private board');return}
     mcp=m;setMeta('Loading flight prices…');
     m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_master!A2:G'},function(ev){if(ev.type==='error')return;master=vals(ev.result);drawR();draw()},{refetchInterval:120000});
-    m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_requests!A2:K'},function(ev){if(ev.type==='error')return;reqs=vals(ev.result).filter(function(r){return r[0]}).reverse();drawReqs()},{refetchInterval:30000});
+    m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_requests!A2:L'},function(ev){if(ev.type==='error')return;reqs=vals(ev.result).filter(function(r){return r[0]}).reverse();drawReqs()},{refetchInterval:30000});
     m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_insights!A2:K'},function(ev){if(ev.type==='error')return;insights=vals(ev.result).map(function(r){return r.map(String)});drawBuy()},{refetchInterval:120000});
     m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_price_history!A2:I'},function(ev){if(ev.type==='error')return;hist=vals(ev.result).map(function(r){r=r.map(String);r[1]=r[1].toUpperCase();return r});drawBuy()},{refetchInterval:120000});
     m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_quotes!A2:V'},function(ev){

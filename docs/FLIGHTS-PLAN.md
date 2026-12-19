@@ -61,6 +61,10 @@ Read only, never book, never sign in, slow, stop on the first refusal, count sea
 - One way + round trip for 1 route and 1 day in 4 cabins = **8 searches**. With 250 free a month and about 80 kept for hotels, that is about 20 such checks a month.
 - Rows carry `trip_type` (one_way / round_trip) and `return_date`. Rows without them are one way.
 
+## Departure time window (v0.15.0)
+- Board: "Leave [hour] to [hour]"; "Any time" = cheapest at any time. Filtering uses each row's `depart_time` hour (`inWindow()` in flights.js, easy to reuse).
+- Search: `--times=8,9` → SerpApi `outbound_times=8,9` (start hours: leave 8:00 to 9:59). Use it when a request's `depart_times` is not `any`, because a search without it only saves each airline's cheapest flight, which may be outside the window.
+
 ## Buy link
 Each price has **Buy ↗**: the Google Flights page for that same search (`search_metadata.google_flights_url`, free with the search). On Google Flights, pick the flight, then the airline's own "Book with ..." button takes you to the airline's site. A direct link to each airline's booking page would need 1 more search per airline (SerpApi `booking_token`), so it is left out to save searches. Airline names in the table header link to each airline's home page.
 

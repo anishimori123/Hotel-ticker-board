@@ -1070,6 +1070,8 @@ boot();
     </div>
     <div class="bar">
       <label class="f" title="Prices are checked for 1 person and multiplied. On Google Flights, set the same number of travelers before you buy.">Travelers <input id="flPax" type="number" min="1" max="9" step="1" value="1" inputmode="numeric"></label>
+      <label class="f" title="Departure time window. Any time = the cheapest flight at any time of day.">Leave <select id="flTimeFrom" aria-label="Leave from hour"></select></label>
+      <label class="f">to <select id="flTimeTo" aria-label="Leave until hour"></select></label>
       <label class="f">Stops <select id="flStops"><option value="any">Any</option><option value="0">Direct (nonstop) only</option><option value="1">With layover only</option></select></label>
       <label class="f" title="Each cell shows both one-way and round-trip prices when saved. This picks which one is big, sorted and boxed green.">Compare <select id="flTrip"><option value="one_way">One way</option><option value="round_trip">Round trip</option></select></label>
       <label class="f">Order <select id="flSort"><option value="cheap">Cheapest first</option><option value="mine">My order</option></select></label>

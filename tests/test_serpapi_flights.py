@@ -67,6 +67,16 @@ class SerpApiFlightsTest(unittest.TestCase):
         self.assertEqual(i["trip_type"], "round_trip")
         self.assertEqual(f.as_sheet_row(rt)[-2:], ["round_trip", "2027-02-17"])
 
+    def test_departure_time_window(self):
+        self.assertEqual(f.times_param("6,11"), "6,11")
+        self.assertIsNone(f.times_param("any"))
+        self.assertIsNone(f.times_param(None))
+        for bad in ("11,6", "6,24", "x"):
+            with self.assertRaises(ValueError):
+                f.times_param(bad)
+        r = f.to_rows(load("serpapi_flights_sample.json"), "LAX-HNL", "2027-02-10", "economy", "J-1", times="6,11")[0]
+        self.assertIn("searched leaving 6:00-11:59", r["notes"])
+
     def test_route_check(self):
         self.assertEqual(f.split_route("lax-hnl"), ("LAX", "HNL"))
         for bad in ("LA-HNL", "LAX-LAX", "LAXHNL"):

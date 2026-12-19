@@ -16,6 +16,7 @@ The key is read from the SERPAPI_KEY environment variable and is never printed.
 Usage:
   python tools/serpapi_flights.py LAX-HNL 2027-02-10 economy J-20261219-1500
   python tools/serpapi_flights.py LAX-HNL 2027-02-10 economy J-20261219-1500 2027-02-17   (round trip)
+  python tools/serpapi_flights.py LAX-HNL 2027-02-10 economy J-20261219-1500 - --times=6,11   (one way, leave 6:00-11:59)
 prints JSON with the rows to append to flight_quotes, flight_insights and flight_price_history.
   python tools/serpapi_flights.py --left
 prints how many searches are left this month (this check is free, it is not a search).
@@ -73,7 +74,18 @@ def split_route(route_id):
     return a, b
 
 
-def fetch(route_id, depart_date, cabin, return_date=None):
+def times_param(times):
+    """'6,11' -> leave between 6:00 and 11:59 (SerpApi outbound_times: start hours of a window).
+    None, '' or 'any' -> no limit."""
+    if not times or str(times).lower() == "any":
+        return None
+    a, b = (int(x) for x in str(times).split(","))
+    if not (0 <= a <= 23 and 0 <= b <= 23 and a <= b):
+        raise ValueError(f"times must look like 6,11 with hours 0-23, got {times!r}")
+    return f"{a},{b}"
+
+
+def fetch(route_id, depart_date, cabin, return_date=None, times=None):
     """One way when return_date is None, otherwise round trip (same cost: 1 search).
     For a round trip, Google Flights prices each outbound flight as the total round-trip fare."""
     dep, arr = split_route(route_id)
@@ -85,6 +97,8 @@ def fetch(route_id, depart_date, cabin, return_date=None):
     }
     if return_date:
         params["return_date"] = return_date
+    if times_param(times):
+        params["outbound_times"] = times_param(times)
     query = urllib.parse.urlencode(params)
     with urllib.request.urlopen(f"{API}?{query}", timeout=60) as r:
         return json.load(r)
@@ -108,7 +122,7 @@ def _trip(return_date):
     return ("round_trip", return_date) if return_date else ("one_way", "")
 
 
-def to_rows(answer, route_id, depart_date, cabin, run_id, observed_at=None, return_date=None):
+def to_rows(answer, route_id, depart_date, cabin, run_id, observed_at=None, return_date=None, times=None):
     observed_at = observed_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     trip_type, ret = _trip(return_date)
     tag = "RT-" if return_date else ""
@@ -149,7 +163,8 @@ def to_rows(answer, route_id, depart_date, cabin, run_id, observed_at=None, retu
             arrive_time=_time((legs[-1].get("arrival_airport") or {}).get("time")) if legs else "",
             cash_usd=o["price"], status="ok",
             notes=("cheapest nonstop" if len(legs) <= 1 else "cheapest with layover") + " for this airline"
-            + ("" if i else "; cheapest overall"),
+            + ("" if i else "; cheapest overall")
+            + (f"; searched leaving {times_param(times).replace(',', ':00-')}:59" if times_param(times) else ""),
         ))
     return rows
 
@@ -203,11 +218,15 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--left"]:
         print(searches_left())
         raise SystemExit
-    route_id, depart_date, cabin, run_id = sys.argv[1:5]
-    ret = sys.argv[5] if len(sys.argv) > 5 else None
-    answer = fetch(route_id, depart_date, cabin, ret)
+    flags = [a for a in sys.argv[1:] if a.startswith("--")]
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    times = next((f.split("=", 1)[1] for f in flags if f.startswith("--times=")), None)
+    route_id, depart_date, cabin, run_id = args[0:4]
+    ret = args[4] if len(args) > 4 and args[4] != "-" else None
+    answer = fetch(route_id, depart_date, cabin, ret, times)
     out = {
-        "flight_quotes": [as_sheet_row(r) for r in to_rows(answer, route_id, depart_date, cabin, run_id, return_date=ret)],
+        "flight_quotes": [as_sheet_row(r) for r in
+                          to_rows(answer, route_id, depart_date, cabin, run_id, return_date=ret, times=times)],
         "flight_insights": [as_sheet_row(r, INSIGHT_COLUMNS) for r in
                             [to_insight_row(answer, route_id, depart_date, cabin, run_id, return_date=ret)] if r],
         "flight_price_history": [as_sheet_row(r, HISTORY_COLUMNS) for r in
