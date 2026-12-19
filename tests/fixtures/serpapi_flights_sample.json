@@ -12,7 +12,11 @@
     {"flights": [{"departure_airport": {"id": "LAX", "time": "2027-02-10 06:00"}, "arrival_airport": {"id": "SFO", "time": "2027-02-10 07:30"}, "airline": "United", "flight_number": "UA 500"},
                  {"departure_airport": {"id": "SFO", "time": "2027-02-10 09:00"}, "arrival_airport": {"id": "HNL", "time": "2027-02-10 12:20"}, "airline": "United", "flight_number": "UA 1170"}],
      "total_duration": 500, "price": 260, "type": "One way"},
-    {"flights": [{"airline": "Delta", "flight_number": "DL 9"}], "type": "One way"}
+    {"flights": [{"airline": "Delta", "flight_number": "DL 9"}], "type": "One way"},
+    {"flights": [{"departure_airport": {"id": "LAX", "time": "2027-02-10 07:00"}, "arrival_airport": {"id": "SEA", "time": "2027-02-10 09:40"}, "airline": "Alaska", "flight_number": "AS 300"},
+                 {"departure_airport": {"id": "SEA", "time": "2027-02-10 11:00"}, "arrival_airport": {"id": "HNL", "time": "2027-02-10 14:30"}, "airline": "Alaska", "flight_number": "AS 871"}],
+     "total_duration": 630, "price": 179, "type": "One way"}
   ],
-  "price_insights": {"lowest_price": 189, "price_level": "low", "typical_price_range": [200, 320]}
+  "price_insights": {"lowest_price": 179, "price_level": "low", "typical_price_range": [200, 320],
+    "price_history": [[1797465600, 240], [1797552000, 231], [1797638400, 0], [1797724800, 199]]}
 }

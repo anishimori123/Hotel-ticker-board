@@ -2,8 +2,8 @@
 shared with the hotel checks).
 
 Plain words: for one route, one day and one cabin, ask Google Flights (1 search).
-The answer lists flights from every airline. We keep the cheapest flight per airline
-and turn each into one `flight_quotes` row. Read only: nothing is ever booked.
+The answer lists flights from every airline. We keep each airline's cheapest nonstop
+and cheapest flight with a layover, and turn each into one `flight_quotes` row. Read only: nothing is ever booked.
 
 - cash_usd = the one-way ticket price Google Flights shows, for 1 adult, in USD.
 - booking_url = the Google Flights page for that same search. Atsu clicks it, picks
@@ -15,7 +15,7 @@ The key is read from the SERPAPI_KEY environment variable and is never printed.
 
 Usage:
   python tools/serpapi_flights.py LAX-HNL 2027-02-10 economy J-20261219-1500
-prints the flight_quotes rows as JSON lines.
+prints JSON with the rows to append to flight_quotes, flight_insights and flight_price_history.
   python tools/serpapi_flights.py --left
 prints how many searches are left this month (this check is free, it is not a search).
 """
@@ -111,19 +111,21 @@ def to_rows(answer, route_id, depart_date, cabin, run_id, observed_at=None):
                      stops=None, duration_min=None, depart_time="", arrive_time="", cash_usd=None,
                      status="error", notes=f"Google Flights: {answer['error']}")]
     options = (answer.get("best_flights") or []) + (answer.get("other_flights") or [])
+    # Keep the cheapest NONSTOP and the cheapest WITH-LAYOVER flight of each airline,
+    # so the board can filter "Nonstop only" or "With layover" without a new search.
     best = {}
     for o in options:
         if not o.get("price"):
             continue
-        a = _airline(o)
-        if a not in best or o["price"] < best[a]["price"]:
-            best[a] = o
+        k = (_airline(o), len(o.get("flights") or []) > 1)
+        if k not in best or o["price"] < best[k]["price"]:
+            best[k] = o
     if not best:
         return [dict(base, quote_id=f"F-{run_id}-{route_id}-{cabin}-NONE", airline="", flight_numbers="",
                      stops=None, duration_min=None, depart_time="", arrive_time="", cash_usd=None,
                      status="no_flights", notes="Google Flights shows no priced flights for this day and cabin")]
     rows = []
-    for i, (a, o) in enumerate(sorted(best.items(), key=lambda kv: kv[1]["price"])):
+    for i, ((a, _), o) in enumerate(sorted(best.items(), key=lambda kv: kv[1]["price"])):
         legs = o.get("flights") or []
         rows.append(dict(
             base, quote_id=f"F-{run_id}-{route_id}-{cabin}-{i + 1}", airline=a,
@@ -132,13 +134,53 @@ def to_rows(answer, route_id, depart_date, cabin, run_id, observed_at=None):
             depart_time=_time((legs[0].get("departure_airport") or {}).get("time")) if legs else "",
             arrive_time=_time((legs[-1].get("arrival_airport") or {}).get("time")) if legs else "",
             cash_usd=o["price"], status="ok",
-            notes="cheapest for this airline" + ("" if i else "; cheapest overall"),
+            notes=("cheapest nonstop" if len(legs) <= 1 else "cheapest with layover") + " for this airline"
+            + ("" if i else "; cheapest overall"),
         ))
     return rows
 
 
-def as_sheet_row(row):
-    return ["" if row[c] is None else row[c] for c in FLIGHT_QUOTE_COLUMNS]
+INSIGHT_COLUMNS = ["observed_at", "route_id", "depart_date", "cabin", "lowest_price", "price_level",
+                   "typical_low", "typical_high", "run_id"]
+HISTORY_COLUMNS = ["observed_at", "route_id", "depart_date", "cabin", "price_date", "price_usd", "run_id"]
+
+
+def to_insight_row(answer, route_id, depart_date, cabin, run_id, observed_at=None):
+    """Google's own view of this search: lowest price, low/typical/high, typical range.
+    Comes free with the search. None when Google shows no insights."""
+    pi = answer.get("price_insights") or {}
+    if not pi.get("lowest_price"):
+        return None
+    rng = pi.get("typical_price_range") or [None, None]
+    return {
+        "observed_at": observed_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "route_id": route_id, "depart_date": depart_date, "cabin": cabin,
+        "lowest_price": pi.get("lowest_price"), "price_level": pi.get("price_level", ""),
+        "typical_low": rng[0] if len(rng) > 0 else None, "typical_high": rng[1] if len(rng) > 1 else None,
+        "run_id": run_id,
+    }
+
+
+def to_history_rows(answer, route_id, depart_date, cabin, run_id, observed_at=None):
+    """Google's daily price history for this route, day and cabin (about the last 60 days),
+    free with the search. This is what lets the board find the best time to buy right away,
+    without waiting weeks for our own checks to pile up."""
+    observed_at = observed_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rows = []
+    for point in (answer.get("price_insights") or {}).get("price_history") or []:
+        if not isinstance(point, (list, tuple)) or len(point) < 2 or not point[1]:
+            continue
+        day = datetime.fromtimestamp(int(point[0]), timezone.utc).strftime("%Y-%m-%d")
+        rows.append({"observed_at": observed_at, "route_id": route_id, "depart_date": depart_date,
+                     "cabin": cabin, "price_date": day, "price_usd": point[1], "run_id": run_id})
+    return rows
+
+
+def as_sheet_row(row, columns=None):
+    columns = columns or FLIGHT_QUOTE_COLUMNS
+    return ["" if row[c] is None else row[c] for c in columns]
+
+
 
 
 if __name__ == "__main__":
@@ -146,5 +188,12 @@ if __name__ == "__main__":
         print(searches_left())
         raise SystemExit
     route_id, depart_date, cabin, run_id = sys.argv[1:5]
-    for r in to_rows(fetch(route_id, depart_date, cabin), route_id, depart_date, cabin, run_id):
-        print(json.dumps(r))
+    answer = fetch(route_id, depart_date, cabin)
+    out = {
+        "flight_quotes": [as_sheet_row(r) for r in to_rows(answer, route_id, depart_date, cabin, run_id)],
+        "flight_insights": [as_sheet_row(r, INSIGHT_COLUMNS) for r in
+                            [to_insight_row(answer, route_id, depart_date, cabin, run_id)] if r],
+        "flight_price_history": [as_sheet_row(r, HISTORY_COLUMNS) for r in
+                                 to_history_rows(answer, route_id, depart_date, cabin, run_id)],
+    }
+    print(json.dumps(out))

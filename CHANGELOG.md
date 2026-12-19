@@ -4,6 +4,15 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.12.0 · 2026-12-19 · about 40 min
+- **Route drop-downs** show the airport code, city and country (for example "LAX · Los Angeles, USA", "HNL · Honolulu, Oahu, USA (Hawaii)", "NRT · Tokyo Narita, Japan"), grouped by region. The Route box shows "LAX (USA) → NRT (Japan)".
+- **Stops:** Any, Direct (nonstop) only, or With layover only. The checker now saves each airline's cheapest nonstop and cheapest layover flight, so this needs no extra searches.
+- **Cheapest first:** airline columns are ordered cheapest on the left (Order: Cheapest first / My order). The cheapest price in each cabin has a green box.
+- **Travelers (1–9):** prices show the total for everyone, with the price each. Checks are for 1 person; set the same number on Google Flights before buying.
+- **BEST TIME TO BUY** panel: a verdict (good time / normal / pricey), now vs lowest seen vs usual price, Google's low/typical/high, and bars for the average price by day of the week you buy and by how far ahead you buy. It needs at least 14 days of prices; each check brings about 60 days of Google's history for free.
+- Two new append-only sheet tabs: `flight_insights` (Google's price level and typical range per check) and `flight_price_history` (Google's daily price history). The checker prints rows for all three flight tabs.
+**Why:** Atsu asked for airport code and country in a drop-down, direct or layover, cheapest first, the number of people, and a ticker-plant style analysis of the best day to buy from stored history.
+
 ## v0.11.0 · 2026-12-19 · about 45 min
 - **Airline Ticker now reads real saved prices** from two new tabs in the Hotel tracker sheet: `flight_master` (routes) and `flight_quotes` (prices, append only). Each cell shows cash $, green ▼ / red ▲ against the last check, about how many Chase points, nonstop or stops, the departure time, and a **Buy ↗** link.
 - **Buy ↗** opens the same search on Google Flights. Pick the flight there and use the airline's own booking button. The board never books.

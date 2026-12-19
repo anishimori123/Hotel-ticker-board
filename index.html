@@ -229,6 +229,17 @@ body.fl #flightView{display:block;flex:1 1 auto;min-height:0;overflow-y:auto}
 #flightView li{margin:4px 0}
 @media(max-width:720px){#site{flex-wrap:wrap;padding:4px 8px}#site .sub{display:none}#flightView .c-hide{display:none}}
 #flightView label.f input[type=date]{width:150px}
+#flBuy .verdict{font:700 18px/1.3 "IBM Plex Sans Condensed",sans-serif;margin:6px 0}
+#flBuy .stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin:4px 0 10px}
+#flBuy .stats b{color:var(--amb);font-weight:600;font-size:11px;display:block}
+#flBuy .bars{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:720px){#flBuy .bars{grid-template-columns:minmax(0,1fr)}}
+#flBuy h3{margin:0 0 4px;font-size:12px;color:var(--amb)}
+#flBuy .row{display:grid;grid-template-columns:86px minmax(0,1fr) 56px;gap:6px;align-items:center;font-size:12px;margin:2px 0}
+#flBuy .track{background:var(--pan2);height:12px}
+#flBuy .fill{background:#3a3a3a;height:12px}
+#flBuy .row.best .fill{background:var(--dn)}
+#flBuy .row.best{color:var(--dn)}
 </style>
 </head>
 <body>
@@ -1034,11 +1045,11 @@ boot();
     <div class="meta" id="flMeta">Loading flight prices…</div>
   </header>
   <div class="fv">
-    <div class="soon" id="flSoon">✈ Cash prices from Google Flights, one way, 1 adult. Click <b>Buy ↗</b> to open that search on Google Flights and buy on the airline's own site yourself. The board never books anything.</div>
+    <div class="soon" id="flSoon">✈ Cash prices from Google Flights, one way, 1 adult. Click <b>Buy ↗</b> to open that search on Google Flights, set the number of travelers there, and buy on the airline's own site yourself. The board never books anything.</div>
     <div class="bar">
       <label class="f">Route <select id="flRoute"></select></label>
-      <label class="f">New route <input id="flFromAp" type="text" maxlength="3" placeholder="LAX" style="width:64px;text-transform:uppercase" aria-label="From airport code"></label>
-      <label class="f">→ <input id="flToAp" type="text" maxlength="3" placeholder="HNL" style="width:64px;text-transform:uppercase" aria-label="To airport code"></label>
+      <label class="f">New route: from <select id="flFromAp" aria-label="From airport"></select></label>
+      <label class="f">to <select id="flToAp" aria-label="To airport"></select></label>
       <button type="button" id="flRouteAdd">+ Add route</button>
       <button type="button" id="flRouteDel" title="Remove the route shown in the Route box">Remove route</button>
     </div>
@@ -1049,16 +1060,27 @@ boot();
       <label class="f" title="What 1 Chase Ultimate Rewards point is worth to you, in cents. 1.0 = Chase Travel normal rate. 1.25 = old Sapphire Preferred rate for older points. Up to 1.5 or 1.75 with Points Boost on some flights.">Chase ¢/pt <input id="flUr" type="number" min="0.5" max="3" step="0.05" value="1.0"></label>
     </div>
     <div class="bar">
+      <label class="f" title="Prices are checked for 1 person and multiplied. On Google Flights, set the same number of travelers before you buy.">Travelers <input id="flPax" type="number" min="1" max="9" step="1" value="1" inputmode="numeric"></label>
+      <label class="f">Stops <select id="flStops"><option value="any">Any</option><option value="0">Direct (nonstop) only</option><option value="1">With layover only</option></select></label>
+      <label class="f">Order <select id="flSort"><option value="cheap">Cheapest first</option><option value="mine">My order</option></select></label>
+    </div>
+    <div class="bar">
       <label class="f">Add airline <input id="flAdd" type="text" placeholder="e.g. United" style="width:150px"></label>
       <button type="button" id="flAddBtn">+ Add column</button>
-      <span class="note" style="margin:0">Airlines are columns so you can compare them side by side. Click × to remove one. Saved in this browser only. Click an airline name to open its website.</span>
+      <span class="note" style="margin:0">Airlines are columns so you can compare them side by side, cheapest on the left (by the cheapest cabin shown, economy first). The cheapest price in each cabin has a green box. Click × to remove one. Saved in this browser only. Click an airline name to open its website.</span>
     </div>
     <div class="scroll"><table aria-label="Flight prices by cabin and airline">
       <thead><tr id="flHead"></tr></thead>
       <tbody id="flBody"></tbody>
     </table></div>
     <p class="note" id="flDays"></p>
-    <p class="note">Each cell shows cash $ (white) and, under it in blue, about how many Chase Sapphire points the same ticket would cost through Chase Travel (cash ÷ your Chase ¢/pt). Example: $400 at 1.0 ¢/pt ≈ 40,000 pts; at 1.25 ≈ 32,000 pts. Green ▼ cheaper than the last check, red ▲ pricier. "—" = no saved price for that airline and cabin on the picked day (not checked yet, or that airline doesn't sell it).</p>
+    <p class="note">Each cell shows the cash total for your travelers (white, with the price each when more than 1) and, under it in blue, about how many Chase Sapphire points the same tickets would cost through Chase Travel (cash ÷ your Chase ¢/pt). Example: $400 at 1.0 ¢/pt ≈ 40,000 pts; at 1.25 ≈ 32,000 pts. Green ▼ cheaper than the last check, red ▲ pricier. "—" = no saved price for that airline and cabin on the picked day (not checked yet, or that airline doesn't sell it).</p>
+    <section class="box" id="flBuyBox">
+      <h2>BEST TIME TO BUY</h2>
+      <div class="bar"><label class="f">Cabin <select id="flBuyCabin"><option value="economy">Economy</option><option value="premium_economy">Premium economy</option><option value="business">Business</option><option value="first">First</option></select></label>
+      <span class="note" style="margin:0">For the route and picked day above. Uses Google's daily price history (about 60 days, saved with each check) plus our own checks.</span></div>
+      <div id="flBuy"></div>
+    </section>
     <section class="box">
       <h2>HOW TO GET NEW PRICES</h2>
       <p class="note">The board can't start a check by itself. Type <b id="flCmd">run the flight check</b> in your Claude project chat. Each route, day and cabin is 1 SerpApi search (all airlines at once), shared with the hotel checks' free 250 a month. Routes you add here are saved in the <b>flight_master</b> tab of your Hotel tracker sheet; prices are saved in <b>flight_quotes</b>.</p>

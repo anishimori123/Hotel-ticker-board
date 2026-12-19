@@ -1,6 +1,6 @@
 # Ticker price/points (Hotels + Airline Ticker)
 
-The page has two tabs at the top: **🏨 Hotels** (the hotel board below, working) and **✈ Airline Ticker** (cash flight prices from Google Flights via SerpApi, airlines as columns, cabins as rows, Chase points estimate, Buy ↗ links; see [docs/FLIGHTS-PLAN.md](docs/FLIGHTS-PLAN.md)). Flight code: `flights.js`, checker: `tools/serpapi_flights.py`. Sheet tabs: `flight_master`, `flight_quotes`.
+The page has two tabs at the top: **🏨 Hotels** (the hotel board below, working) and **✈ Airline Ticker** (cash flight prices from Google Flights via SerpApi, airlines as columns, cabins as rows, Chase points estimate, Buy ↗ links; see [docs/FLIGHTS-PLAN.md](docs/FLIGHTS-PLAN.md)). Flight code: `flights.js`, checker: `tools/serpapi_flights.py`. Sheet tabs: `flight_master`, `flight_quotes`, `flight_insights`, `flight_price_history` (all append only except routes).
 
 ## Hotels tab
 

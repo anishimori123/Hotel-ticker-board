@@ -1,4 +1,4 @@
-/* Airline Ticker tab and the Hotels | Airline Ticker switch (v0.11.0). */
+/* Airline Ticker tab and the Hotels | Airline Ticker switch (v0.12.0). */
 (function(){
   var tabs={hotels:document.getElementById('tabHotels'),flights:document.getElementById('tabFlights')};
   var subs={hotels:'Hotels: cash, points and ¢/pt',flights:'Flights: cash and Chase points'};
@@ -29,6 +29,24 @@
   function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   air=ls('flAirlines',null);if(!Array.isArray(air)||!air.length)air=DEF.slice();
   routes=ls('flRoutes',['LAX-HNL']);hiddenR=ls('flHiddenRoutes',[]);
+  // Airports for the route drop-downs: code, city, country. Grouped by region.
+  var AIRPORTS=[
+    ['US West',[['LAX','Los Angeles','USA'],['SFO','San Francisco','USA'],['SAN','San Diego','USA'],['SJC','San Jose','USA'],['OAK','Oakland','USA'],['SNA','Orange County','USA'],['BUR','Burbank','USA'],['LGB','Long Beach','USA'],['ONT','Ontario CA','USA'],['SMF','Sacramento','USA'],['SBA','Santa Barbara','USA'],['PSP','Palm Springs','USA'],['LAS','Las Vegas','USA'],['PHX','Phoenix','USA'],['SEA','Seattle','USA'],['PDX','Portland','USA'],['SLC','Salt Lake City','USA'],['DEN','Denver','USA']]],
+    ['Hawaii',[['HNL','Honolulu, Oahu','USA (Hawaii)'],['OGG','Kahului, Maui','USA (Hawaii)'],['KOA','Kona, Big Island','USA (Hawaii)'],['ITO','Hilo, Big Island','USA (Hawaii)'],['LIH','Lihue, Kauai','USA (Hawaii)']]],
+    ['Japan',[['NRT','Tokyo Narita','Japan'],['HND','Tokyo Haneda','Japan'],['KIX','Osaka Kansai','Japan'],['ITM','Osaka Itami','Japan'],['NGO','Nagoya','Japan'],['FUK','Fukuoka','Japan'],['CTS','Sapporo','Japan'],['OKA','Okinawa','Japan']]],
+    ['Other US',[['JFK','New York JFK','USA'],['ORD','Chicago','USA'],['DFW','Dallas','USA'],['ATL','Atlanta','USA']]],
+    ['Asia and Pacific',[['ICN','Seoul Incheon','South Korea'],['TPE','Taipei','Taiwan'],['HKG','Hong Kong','Hong Kong'],['SIN','Singapore','Singapore'],['BKK','Bangkok','Thailand'],['MNL','Manila','Philippines'],['GUM','Guam','USA (Guam)']]],
+    ['Canada and Mexico',[['YVR','Vancouver','Canada'],['MEX','Mexico City','Mexico'],['CUN','Cancun','Mexico'],['SJD','Los Cabos','Mexico']]]
+  ];
+  var AP={};AIRPORTS.forEach(function(g){g[1].forEach(function(a){AP[a[0]]=a})});
+  function apShort(c){var a=AP[c];return a?c+' ('+a[2]+')':c}
+  function routeLabel(r){var x=r.split('-');return apShort(x[0])+' → '+apShort(x[1])}
+  function fillAirports(sel,def){
+    AIRPORTS.forEach(function(g){var og=document.createElement('optgroup');og.label=g[0];
+      g[1].forEach(function(a){var o=document.createElement('option');o.value=a[0];o.textContent=a[0]+' · '+a[1]+', '+a[2];og.appendChild(o)});
+      sel.appendChild(og)});
+    sel.value=def;
+  }
   function el(tag,txt,cls){var n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n}
   function $f(id){return document.getElementById(id)}
   function esc(s){return String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
@@ -43,31 +61,32 @@
     var all=m.concat(routes.filter(function(r){return m.indexOf(r)<0}));
     return all.filter(function(r){return hiddenR.indexOf(r)<0});
   }
+  fillAirports($f('flFromAp'),'LAX');fillAirports($f('flToAp'),'HNL');
   var rs=$f('flRoute');
   function drawR(sel){var cur=sel||rs.value||ls('flRouteSel','');rs.textContent='';
-    allRoutes().forEach(function(r){var o=el('option',r.replace('-',' → '));o.value=r;rs.appendChild(o)});
+    allRoutes().forEach(function(r){var o=el('option',routeLabel(r));o.value=r;rs.appendChild(o)});
     if(cur&&allRoutes().indexOf(cur)>=0)rs.value=cur;}
   rs.addEventListener('change',function(){lsSet('flRouteSel',rs.value);draw()});
   function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   $f('flRouteAdd').addEventListener('click',function(){
     var a=$f('flFromAp'),b=$f('flToAp');
-    var x=a.value.trim().toUpperCase(),y=b.value.trim().toUpperCase();
-    if(!/^[A-Z]{3}$/.test(x)||!/^[A-Z]{3}$/.test(y)||x===y){a.focus();return}
+    var x=a.value,y=b.value;
+    if(!/^[A-Z]{3}$/.test(x)||!/^[A-Z]{3}$/.test(y)||x===y){setMeta('Pick two different airports.');b.focus();return}
     var r=x+'-'+y;hiddenR=hiddenR.filter(function(h){return h!==r});lsSet('flHiddenRoutes',hiddenR);
     var inMaster=master.some(function(m){return String(m[0]).toUpperCase()===r});
     if(routes.indexOf(r)<0){routes.push(r);lsSet('flRoutes',routes)}
     if(mcp&&!inMaster){
       mcp.callTool(GS,'append_values',{spreadsheetId:SHEET,range:'flight_master!A1',values:[[r,x,y,'economy,premium_economy,business,first','Yes',today(),'Added from the board']]})
-        .then(function(){master.push([r,x,y,'','Yes']);setMeta('Route '+x+' → '+y+' saved to your sheet.')})
+        .then(function(){master.push([r,x,y,'','Yes']);setMeta('Route '+routeLabel(r)+' saved to your sheet.')})
         .catch(function(){setMeta('Could not save the route to the sheet. It is saved in this browser.')});
     }
-    drawR(r);lsSet('flRouteSel',r);a.value='';b.value='';draw();
+    drawR(r);lsSet('flRouteSel',r);draw();
   });
   $f('flRouteDel').addEventListener('click',function(){
     if(allRoutes().length<2)return;var r=rs.value;
     routes=routes.filter(function(x){return x!==r});lsSet('flRoutes',routes);
     hiddenR.push(r);lsSet('flHiddenRoutes',hiddenR);drawR();draw();
-    setMeta('Hid '+r.replace('-',' → ')+' on this board. To stop its price checks too, set track to No in the flight_master tab.');
+    setMeta('Hid '+routeLabel(r)+' on this board. To stop its price checks too, set track to No in the flight_master tab.');
   });
   var ur=$f('flUr');var u0=ls('flUr',null);if(u0)ur.value=u0;
   ur.addEventListener('change',function(){lsSet('flUr',ur.value);draw()});
@@ -79,17 +98,33 @@
   function clamp(){p.min=f.value;p.max=t.value;if(t.value<f.value)t.value=f.value;if(p.value<f.value)p.value=f.value;if(p.value>t.value)p.value=t.value;
     lsSet('flFromV',f.value);lsSet('flToV',t.value);lsSet('flPickV',p.value)}
   [f,t,p].forEach(function(n){n.addEventListener('change',function(){clamp();draw()})});clamp();
-  function latestPair(list){ // newest and the one before, by observed_at
-    list.sort(function(a,b){return a.observed_at<b.observed_at?1:a.observed_at>b.observed_at?-1:0});
-    var newest=list[0],prev=null;
-    for(var i=1;i<list.length;i++){if(list[i].run_id!==newest.run_id){prev=list[i];break}}
-    return [newest,prev];
+  var paxIn=$f('flPax');paxIn.value=ls('flPaxV',1);
+  function paxN(){var n=parseInt(paxIn.value,10);return n>=1&&n<=9?n:1}
+  paxIn.addEventListener('change',function(){paxIn.value=paxN();lsSet('flPaxV',paxN());draw()});
+  var stopsSel=$f('flStops'),sortSel=$f('flSort');
+  stopsSel.value=ls('flStopsV','any');sortSel.value=ls('flSortV','cheap');
+  stopsSel.addEventListener('change',function(){lsSet('flStopsV',stopsSel.value);draw()});
+  sortSel.addEventListener('change',function(){lsSet('flSortV',sortSel.value);draw()});
+  function stopsOk(q){var v=stopsSel.value;if(v==='any')return true;var n=parseInt(q.stops,10)||0;return v==='0'?n===0:n>0}
+  function cheapest(list){return list.reduce(function(m,q){return !m||q.cash<m.cash?q:m},null)}
+  function latestPair(list){ // cheapest in the newest check, and cheapest in the check before it
+    var runs={};list.forEach(function(q){var r=q.run_id||q.observed_at;(runs[r]=runs[r]||[]).push(q)});
+    var keys=Object.keys(runs).sort(function(a,b){var x=runs[a][0].observed_at,y=runs[b][0].observed_at;return x<y?1:x>y?-1:0});
+    return [cheapest(runs[keys[0]]),keys[1]?cheapest(runs[keys[1]]):null];
   }
   function draw(){
-    var h=$f('flHead'),b=$f('flBody'),route=rs.value,day=p.value,cpp=parseFloat(ur.value)||1;
+    var h=$f('flHead'),b=$f('flBody'),route=rs.value,day=p.value,cpp=parseFloat(ur.value)||1,pax=paxN();
     h.textContent='';b.textContent='';
+    var forRoute=quotes.filter(function(q){return q.route_id.toUpperCase()===route&&q.status==='ok'&&q.cash>0});
+    var forDay=forRoute.filter(function(q){return q.depart_date===day&&stopsOk(q)});
+    var cell={};air.forEach(function(a){cell[a]={};CABINS.forEach(function(c){
+      var list=forDay.filter(function(q){return q.cabin===c[0]&&matches(a,q.airline)});cell[a][c[0]]=list.length?latestPair(list):null})});
+    function key(a){for(var i=0;i<CABINS.length;i++){var v=cell[a][CABINS[i][0]];if(v)return [i,v[0].cash]}return [99,0]}
+    var order=air.slice();
+    if(sortSel.value==='cheap')order.sort(function(a,b){var x=key(a),y=key(b);return x[0]-y[0]||x[1]-y[1]});
+    var rowMin={};CABINS.forEach(function(c){var m=null;order.forEach(function(a){var v=cell[a][c[0]];if(v&&(m==null||v[0].cash<m))m=v[0].cash});rowMin[c[0]]=m});
     h.appendChild(el('th','CABIN'));
-    air.forEach(function(a,i){
+    order.forEach(function(a){var i=air.indexOf(a);
       var th=el('th'),site=SITE[esc(a)];
       if(site){var l=el('a',a.toUpperCase());l.href=site;l.target='_blank';l.rel='noopener';l.style.color='var(--amb)';l.title='Open '+a+"'s website";th.appendChild(l)}
       else th.appendChild(document.createTextNode(a.toUpperCase()));
@@ -98,18 +133,18 @@
       x.addEventListener('click',function(){air.splice(i,1);lsSet('flAirlines',air);draw()});
       th.appendChild(x);h.appendChild(th);
     });
-    var forRoute=quotes.filter(function(q){return q.route_id.toUpperCase()===route&&q.status==='ok'&&q.cash>0});
-    var forDay=forRoute.filter(function(q){return q.depart_date===day});
     CABINS.forEach(function(c){
       var tr=el('tr');tr.appendChild(el('td',c[1]));
-      air.forEach(function(a){
-        var td=el('td'),list=forDay.filter(function(q){return q.cabin===c[0]&&matches(a,q.airline)});
-        if(!list.length){td.textContent='—';tr.appendChild(td);return}
-        var pr=latestPair(list),q=pr[0],prev=pr[1];
-        var top=el('div');var cash=el('b',money(q.cash));cash.style.color='var(--ink)';top.appendChild(cash);
-        if(prev&&prev.cash>0&&prev.cash!==q.cash){var arw=el('b',q.cash<prev.cash?' ▼':' ▲',q.cash<prev.cash?'dn':'up');arw.title='Last check: '+money(prev.cash);top.appendChild(arw)}
+      order.forEach(function(a){
+        var td=el('td'),pr=cell[a][c[0]];
+        if(!pr){td.textContent='—';tr.appendChild(td);return}
+        var q=pr[0],prev=pr[1];
+        if(q.cash===rowMin[c[0]]){td.style.boxShadow='inset 0 0 0 2px var(--dn)';td.title='Cheapest '+c[1]+' on this day'}
+        var top=el('div');var cash=el('b',money(q.cash*pax));cash.style.color='var(--ink)';top.appendChild(cash);
+        if(pax>1){var each=el('small',' ('+money(q.cash)+' each)');each.style.cssText='color:var(--dim);font-size:11px';top.appendChild(each)}
+        if(prev&&prev.cash>0&&prev.cash!==q.cash){var arw=el('b',q.cash<prev.cash?' ▼':' ▲',q.cash<prev.cash?'dn':'up');arw.title='Last check: '+money(prev.cash)+' each';top.appendChild(arw)}
         td.appendChild(top);
-        var pts=el('div','≈'+Math.round(q.cash/(cpp/100)).toLocaleString('en-US')+' pts');pts.style.cssText='color:var(--blue);font-size:12px';
+        var pts=el('div','≈'+Math.round(q.cash*pax/(cpp/100)).toLocaleString('en-US')+' pts');pts.style.cssText='color:var(--blue);font-size:12px';
         pts.title='Chase points through Chase Travel at '+cpp+' ¢/pt';td.appendChild(pts);
         var info=el('div',(q.stops==='0'?'nonstop':q.stops+' stop'+(q.stops==='1'?'':'s'))+(q.depart_time?' · '+q.depart_time:''));info.style.cssText='font-size:11px;color:var(--dim)';
         info.title=(q.airline+' '+q.flight_numbers+' · checked '+q.observed_at).trim();td.appendChild(info);
@@ -125,8 +160,84 @@
     if(ds.length){dl.appendChild(document.createTextNode('Days with saved prices in this range: '));
       ds.forEach(function(d){var bt=el('button',d.slice(5).replace('-','/'));bt.type='button';bt.style.cssText='min-height:24px;font-size:12px;padding:0 6px;margin:0 4px 2px 0'+(d===day?';background:var(--amb);color:#000':'');
         bt.addEventListener('click',function(){p.value=d;clamp();draw()});dl.appendChild(bt)})}
-    else dl.textContent='No saved prices for '+route.replace('-',' → ')+' in this date range yet.';
+    else dl.textContent='No saved prices for '+routeLabel(route)+' in this date range yet.';
     $f('flCmd').textContent='run the flight check '+route+' '+day;
+    drawBuy();
+  }
+  // ---- Best time to buy: analysis of price history ----
+  var insights=[],hist=[];
+  var buyCab=$f('flBuyCabin');buyCab.value=ls('flBuyCabV','economy');
+  buyCab.addEventListener('change',function(){lsSet('flBuyCabV',buyCab.value);drawBuy()});
+  var WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MINDAYS=14;
+  function dayNum(iso){var x=iso.split('-');return Date.UTC(+x[0],+x[1]-1,+x[2])/864e5}
+  function fmtDay(iso){var x=iso.split('-');return new Date(Date.UTC(+x[0],+x[1]-1,+x[2])).toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'})}
+  function median(a){var b=a.slice().sort(function(x,y){return x-y}),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2}
+  function avg(a){return a.reduce(function(x,y){return x+y},0)/a.length}
+  function series(route,day,cab){ // one price per calendar day: Google's history; on days we checked ourselves, our cheapest price wins
+    var byDay={},seen={};
+    hist.filter(function(h){return h[1]===route&&h[2]===day&&h[3]===cab&&+h[5]>0})
+      .sort(function(a,b){return a[0]<b[0]?-1:1})
+      .forEach(function(h){byDay[h[4]]=+h[5]});
+    quotes.filter(function(q){return q.route_id.toUpperCase()===route&&q.depart_date===day&&q.cabin===cab&&q.status==='ok'&&q.cash>0})
+      .forEach(function(q){var d=q.observed_at.slice(0,10);if(!seen[d]||q.cash<seen[d])seen[d]=q.cash});
+    for(var d in seen)byDay[d]=seen[d];
+    return Object.keys(byDay).sort().map(function(d){return {d:d,p:byDay[d]}});
+  }
+  function bars(title,items,unit){
+    var box=el('div');box.appendChild(el('h3',title));
+    var max=Math.max.apply(null,items.map(function(i){return i.v}));
+    var min=Math.min.apply(null,items.map(function(i){return i.v}));
+    items.forEach(function(i){
+      var r=el('div','', 'row'+(i.v===min?' best':''));r.appendChild(el('span',i.label));
+      var tr=el('div','','track'),fl=el('div','','fill');fl.style.width=(max?Math.max(4,i.v/max*100):0)+'%';tr.appendChild(fl);r.appendChild(tr);
+      var v=el('span',money(i.v));v.title=i.n+' day'+(i.n===1?'':'s')+' of prices';r.appendChild(v);box.appendChild(r);
+    });
+    return box;
+  }
+  function drawBuy(){
+    var out=$f('flBuy');if(!out)return;out.textContent='';
+    var route=rs.value,day=p.value,cab=buyCab.value,s=series(route,day,cab);
+    var ins=insights.filter(function(i){return i[1]===route&&i[2]===day&&i[3]===cab}).sort(function(a,b){return a[0]<b[0]?1:-1})[0];
+    if(s.length<MINDAYS){
+      out.appendChild(el('p','Not enough price history yet for '+routeLabel(route)+' on '+fmtDay(day)+' ('+s.length+' of '+MINDAYS+' days). One check usually brings about 60 days of Google\'s history, so this fills in after the first check of this route, day and cabin.','note'));
+      return;
+    }
+    var prices=s.map(function(x){return x.p}),now=s[s.length-1],low=s.reduce(function(m,x){return x.p<m.p?x:m}),med=median(prices);
+    var dep=dayNum(day),nowBefore=dep-dayNum(now.d);
+    // verdict
+    var level=ins?String(ins[5]||''):'',verdict,color;
+    if(now.p<=low.p*1.05||level==='low'){verdict='Good time to buy: the price is near the lowest seen.';color='var(--dn)'}
+    else if(now.p>=med*1.15||level==='high'){verdict='Pricey right now: about '+Math.round((now.p/med-1)*100)+'% above the usual price. Wait if you can.';color='var(--up)'}
+    else{verdict='Normal price: within the usual range. No rush, but no bargain.';color='var(--amb)'}
+    var v=el('div',verdict,'verdict');v.style.color=color;out.appendChild(v);
+    var st=el('div','','stats');
+    function stat(k,val,tip){var d=el('div');d.appendChild(el('b',k));d.appendChild(document.createTextNode(val));if(tip)d.title=tip;st.appendChild(d)}
+    stat('NOW',money(now.p)+' · '+fmtDay(now.d));
+    stat('LOWEST SEEN',money(low.p)+' · '+fmtDay(low.d)+' · '+(dep-dayNum(low.d))+' days before');
+    stat('USUAL (MEDIAN)',money(med),'Middle price of '+s.length+' days');
+    if(ins)stat('GOOGLE SAYS',(level||'?')+(ins[6]&&ins[7]?' · typical '+money(+ins[6])+'–'+money(+ins[7]):''),'Google Flights price level for this search');
+    stat('DAYS LEFT',nowBefore+' days to departure');
+    out.appendChild(st);
+    // weekday of buying
+    var wk={};s.forEach(function(x){var w=new Date(dayNum(x.d)*864e5).getUTCDay();(wk[w]=wk[w]||[]).push(x.p)});
+    var wItems=[1,2,3,4,5,6,0].filter(function(w){return wk[w]}).map(function(w){return {label:WD[w].slice(0,3),v:Math.round(avg(wk[w])),n:wk[w].length}});
+    // how far ahead
+    var B=[[91,9999,'91+ days'],[61,90,'61–90 days'],[31,60,'31–60 days'],[15,30,'15–30 days'],[0,14,'0–14 days']],bk={};
+    s.forEach(function(x){var b=dep-dayNum(x.d);B.forEach(function(r,i){if(b>=r[0]&&b<=r[1])(bk[i]=bk[i]||[]).push(x.p)})});
+    var bItems=B.map(function(r,i){return bk[i]?{label:r[2],v:Math.round(avg(bk[i])),n:bk[i].length}:null}).filter(Boolean);
+    var grid=el('div','','bars');
+    var enoughWk=wItems.filter(function(i){return i.n>=2}).length>=5;
+    grid.appendChild(enoughWk?bars('Average price by day of the week you buy',wItems):el('p','Day of the week: needs at least 2 prices on 5 different weekdays.','note'));
+    grid.appendChild(bItems.length>=2?bars('Average price by how far ahead you buy',bItems):el('p','How far ahead: needs prices from at least 2 of these ranges.','note'));
+    out.appendChild(grid);
+    var tips=[];
+    if(enoughWk){var bw=wItems.reduce(function(m,i){return i.v<m.v?i:m}),aw=Math.round(avg(wItems.map(function(i){return i.v})));
+      if(aw-bw.v>=5)tips.push('Cheapest day of the week to buy so far: '+WD[[1,2,3,4,5,6,0][wItems.indexOf(bw)]]+' (about '+money(aw-bw.v)+' below the weekly average).');
+      else tips.push('The day of the week makes almost no difference on this route (under $5).')}
+    if(bItems.length>=2){var bb=bItems.reduce(function(m,i){return i.v<m.v?i:m});tips.push('Cheapest time to buy so far: '+bb.label+' before departure.')}
+    tips.forEach(function(t){out.appendChild(el('p',t,'note'))});
+    out.appendChild(el('p','Based on '+s.length+' days of prices for this exact route, day and cabin. Past patterns are a hint, not a promise: airlines can change prices any time, and seats at the lowest price can sell out.','note'));
   }
   function vals(r){var p=r&&r.payload;return (p&&(p.values||(p.content&&p.content.values)))||[]}
   drawR();draw();
@@ -134,6 +245,8 @@
     if(!m){setMeta('View only · flight prices are on the private board');return}
     mcp=m;setMeta('Loading flight prices…');
     m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_master!A2:G'},function(ev){if(ev.type==='error')return;master=vals(ev.result);drawR();draw()},{refetchInterval:120000});
+    m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_insights!A2:I'},function(ev){if(ev.type==='error')return;insights=vals(ev.result).map(function(r){return r.map(String)});drawBuy()},{refetchInterval:120000});
+    m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_price_history!A2:G'},function(ev){if(ev.type==='error')return;hist=vals(ev.result).map(function(r){r=r.map(String);r[1]=r[1].toUpperCase();return r});drawBuy()},{refetchInterval:120000});
     m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_quotes!A2:T'},function(ev){
       if(ev.type==='error'){setMeta('Could not read flight prices from your sheet');return}
       quotes=vals(ev.result).map(toObj);

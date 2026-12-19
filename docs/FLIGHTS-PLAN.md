@@ -51,6 +51,11 @@ Read only, never book, never sign in, slow, stop on the first refusal, count sea
 3. One search per cabin: `python tools/serpapi_flights.py LAX-HNL 2027-02-10 economy <run_id>`, then `premium_economy`, `business`, `first`. Each prints one row per airline (cheapest flight of that airline).
 4. The rows are appended to `flight_quotes` (never edited or deleted). The board shows them within a minute.
 
+## Stored history and "best time to buy" (v0.12.0)
+- Every search also returns Google's `price_insights`: lowest price, price level (low / typical / high), typical range, and `price_history` (one price a day for about the last 60 days, for this exact route, day and cabin). This is free with the search, so it is saved: `flight_insights` (one row per search) and `flight_price_history` (one row per day). Both are append only.
+- The board's BEST TIME TO BUY panel uses those days plus our own checks (on days we checked, our cheapest price wins). It shows the cheapest day of the week to buy and the cheapest "days before departure" range, and needs at least 14 days.
+- **Last year's prices: not available for free.** Google Flights can't search past dates, and Google's history only reaches about 60 days back. The free Amadeus Self-Service API that had a "price analysis" feature was shut down in July 2026. Real historical fare data (for example OAG) is sold to businesses and is expensive. So history starts with the first check and grows with every check.
+
 ## Buy link
 Each price has **Buy ↗**: the Google Flights page for that same search (`search_metadata.google_flights_url`, free with the search). On Google Flights, pick the flight, then the airline's own "Book with ..." button takes you to the airline's site. A direct link to each airline's booking page would need 1 more search per airline (SerpApi `booking_token`), so it is left out to save searches. Airline names in the table header link to each airline's home page.
 

@@ -17,9 +17,12 @@ class SerpApiFlightsTest(unittest.TestCase):
     def rows(self):
         return f.to_rows(load("serpapi_flights_sample.json"), "LAX-HNL", "2027-02-10", "economy", "J-1", "2026-12-19T00:00:00Z")
 
-    def test_one_row_per_airline_cheapest_first(self):
+    def test_cheapest_nonstop_and_layover_per_airline_cheapest_first(self):
         r = self.rows()
-        self.assertEqual([(x["airline"], x["cash_usd"]) for x in r], [("Alaska", 189), ("Delta", 214), ("United", 260)])
+        self.assertEqual([(x["airline"], x["cash_usd"], x["stops"]) for x in r],
+                         [("Alaska", 179, 1), ("Alaska", 189, 0), ("Delta", 214, 0), ("United", 260, 1)])
+        self.assertIn("with layover", r[0]["notes"])
+        self.assertIn("nonstop", r[1]["notes"])
 
     def test_connection_counts_stops_and_flight_numbers(self):
         ua = [x for x in self.rows() if x["airline"] == "United"][0]
@@ -41,6 +44,17 @@ class SerpApiFlightsTest(unittest.TestCase):
         self.assertEqual(need, 8)
         self.assertTrue(f.can_spend(need, 100))
         self.assertFalse(f.can_spend(need, 85))
+
+    def test_insights_and_history(self):
+        a = load("serpapi_flights_sample.json")
+        i = f.to_insight_row(a, "LAX-HNL", "2027-02-10", "economy", "J-1", "2026-12-19T00:00:00Z")
+        self.assertEqual((i["lowest_price"], i["price_level"], i["typical_low"], i["typical_high"]), (179, "low", 200, 320))
+        h = f.to_history_rows(a, "LAX-HNL", "2027-02-10", "economy", "J-1", "2026-12-19T00:00:00Z")
+        self.assertEqual([(x["price_date"], x["price_usd"]) for x in h],
+                         [("2026-12-17", 240), ("2026-12-18", 231), ("2026-12-20", 199)])
+        self.assertEqual(len(f.as_sheet_row(h[0], f.HISTORY_COLUMNS)), 7)
+        self.assertIsNone(f.to_insight_row({}, "LAX-HNL", "2027-02-10", "economy", "J-1"))
+        self.assertEqual(f.to_history_rows({}, "LAX-HNL", "2027-02-10", "economy", "J-1"), [])
 
     def test_route_check(self):
         self.assertEqual(f.split_route("lax-hnl"), ("LAX", "HNL"))
