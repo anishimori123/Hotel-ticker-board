@@ -65,6 +65,7 @@ th.l,td.l{text-align:left}
 #board{table-layout:fixed}
 td{overflow:hidden;text-overflow:ellipsis}
 td.k-nm small{color:var(--dim);margin-left:6px;font-size:12px}
+.b-es,td.k-nm .b-es,td.k-nm small.b-es,.brand b.b-es{color:#ff6ec7}.b-hgv,td.k-nm .b-hgv,td.k-nm small.b-hgv,.brand b.b-hgv{color:#4fa3ff} /* v0.9.14: Embassy Suites pink, HGV blue */
 td.k-nm{color:#d8d8d8;font-family:"IBM Plex Sans Condensed",sans-serif}
 td.k-sym{color:var(--amb);font-weight:600}td.k-sym a{color:var(--amb);text-decoration:none;border-bottom:1px dotted #6a4a10}
 th{cursor:grab;user-select:none;overflow:hidden;text-overflow:ellipsis}
@@ -362,6 +363,7 @@ const S={f:store.f||{},sort:store.sort||null,cols:store.cols||null,w:store.w||{}
 let hotels=[], prices=[], reqs=[], mcp=null;
 
 const hotelOf=name=>hotels.find(h=>h.name===name)||{name,region:'Other',area:'',brand:guessBrand(name),code:'',track:'Yes'};
+function brandCls(h){const s=(h.brand||'')+' '+(h.name||'');return /embassy suites/i.test(s)?' class="b-es"':/grand vacations|\bHGV\b/i.test(s)?' class="b-hgv"':''} // v0.9.14
 function guessBrand(n){for(const b of['Autograph','Westin','Ritz','Sheraton','Marriott','Embassy Suites','Curio','Waldorf Astoria','Conrad','Hampton','DoubleTree','Tapestry','HGV','Hilton'])if(n.includes(b))return b==='Curio'?'Curio Collection':b==='HGV'?'Hilton Grand Vacations':b;return 'Other'}
 const isMar=h=>/marriott|bonvoy/i.test(h.program||'');
 function link(h,stay,nights){
@@ -502,7 +504,7 @@ function render(){
   for(const {h,list,other} of sorted){
     const hk=esc(h.name);
     const C={sym:'<input type="checkbox" class="pk" data-pk="'+hk+'"'+(PICK.has(h.name)?' checked':'')+' aria-label="Pick '+hk+' for Refresh">'+'<a href="'+esc(link(h,list?list[0].stay:null,S.nights))+'" target="_blank" rel="noopener" title="Open '+esc(h.name)+' on '+(isMar(h)?'Marriott':'Hilton')+'.com">'+esc(symOf(h))+' ↗</a> <a class="map" href="'+esc(mapUrl(h))+'" target="_blank" rel="noopener" title="Open '+esc(h.name)+' in Google Maps" aria-label="Map">📍</a>',
-      nm:'<span title="'+esc(h.name)+'">'+esc(h.name)+'</span><small>'+esc(h.brand)+'</small>'};
+      nm:'<span title="'+esc(h.name)+'"'+brandCls(h)+'>'+esc(h.name)+'</span><small'+brandCls(h)+'>'+esc(h.brand)+'</small>'};
     const msTag=list&&perH.get(h.name)>1?(idxH.set(h.name,(idxH.get(h.name)||0)+1),' <span class="ms" style="color:var(--cyan);font-size:11px">'+idxH.get(h.name)+'/'+perH.get(h.name)+'</span>'):'';
     const V={sym:symOf(h),nm:h.name+' '+h.brand};
     if(!list){C.last=S.stayF?'<span class="flat nq" title="No saved price for this exact stay. Click the row to ask for a check.">NO '+S.nights+'N QUOTE</span>'+(other&&other.length?' <small class="flat">('+other.map(n=>n+'N').join(', ')+' saved)</small>':''):'<span class="flat" title="No price yet. Click the row or right-click ▸ Refresh">NO QUOTE</span>';items.push({h,cls:'row',key:null,hk,C,V});continue}
@@ -623,7 +625,7 @@ function renderBrands(rows){
   const g=new Map();
   for(const {h,list} of rows){if(!list)continue;const now=list[list.length-1],prev=list.slice(0,-1).reverse().find(p=>cash(p)!=null);if(!g.has(h.brand))g.set(h.brand,{h,c:[],cpp:[],d:[]});const b=g.get(h.brand);if(cash(now)!=null)b.c.push(cash(now));const cp=cppOf(now);if(cp!=null)b.cpp.push(cp);if(prev&&cash(now)!=null)b.d.push((cash(now)-cash(prev))/cash(prev)*100)}
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-  $('brands').innerHTML=[...g].map(([b,v])=>{const d=avg(v.d),cp=avg(v.cpp);return '<div class="brand"><b>'+esc(b.toUpperCase())+'</b><span class="n">$'+fmt(avg(v.c))+'</span> <span class="flat">avg/night</span><br>'+(cp==null?'<span class="flat">no points data</span>':'<span class="cpp '+cppClass(cp,v.h)+'">'+fmt(cp,2)+' ¢/pt</span>')+' '+(d==null?'':'<span class="'+(d<0?'dn':d>0?'up':'flat')+'">'+(d<0?'▼':d>0?'▲':'')+fmt(Math.abs(d),1)+'%</span>')+'</div>'}).join('')||'<p class="flat">No brand data yet.</p>';
+  $('brands').innerHTML=[...g].map(([b,v])=>{const d=avg(v.d),cp=avg(v.cpp);return '<div class="brand"><b'+brandCls({brand:b})+'>'+esc(b.toUpperCase())+'</b><span class="n">$'+fmt(avg(v.c))+'</span> <span class="flat">avg/night</span><br>'+(cp==null?'<span class="flat">no points data</span>':'<span class="cpp '+cppClass(cp,v.h)+'">'+fmt(cp,2)+' ¢/pt</span>')+' '+(d==null?'':'<span class="'+(d<0?'dn':d>0?'up':'flat')+'">'+(d<0?'▼':d>0?'▲':'')+fmt(Math.abs(d),1)+'%</span>')+'</div>'}).join('')||'<p class="flat">No brand data yet.</p>';
 }
 
 function openDetail(k){
