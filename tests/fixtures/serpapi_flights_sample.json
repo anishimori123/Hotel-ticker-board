@@ -1,0 +1,22 @@
+{
+  "search_metadata": {"status": "Success", "google_flights_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=SAMPLE"},
+  "best_flights": [
+    {"flights": [{"departure_airport": {"id": "LAX", "time": "2027-02-10 08:05"}, "arrival_airport": {"id": "HNL", "time": "2027-02-10 11:00"}, "airline": "Alaska", "flight_number": "AS 801", "travel_class": "Economy"}],
+     "total_duration": 355, "price": 189, "type": "One way"},
+    {"flights": [{"departure_airport": {"id": "LAX", "time": "2027-02-10 09:30"}, "arrival_airport": {"id": "HNL", "time": "2027-02-10 12:45"}, "airline": "Delta", "flight_number": "DL 1471", "travel_class": "Economy"}],
+     "total_duration": 375, "price": 214, "type": "One way"}
+  ],
+  "other_flights": [
+    {"flights": [{"departure_airport": {"id": "LAX", "time": "2027-02-10 13:00"}, "arrival_airport": {"id": "HNL", "time": "2027-02-10 16:10"}, "airline": "Alaska", "flight_number": "AS 803", "travel_class": "Economy"}],
+     "total_duration": 370, "price": 229, "type": "One way"},
+    {"flights": [{"departure_airport": {"id": "LAX", "time": "2027-02-10 06:00"}, "arrival_airport": {"id": "SFO", "time": "2027-02-10 07:30"}, "airline": "United", "flight_number": "UA 500"},
+                 {"departure_airport": {"id": "SFO", "time": "2027-02-10 09:00"}, "arrival_airport": {"id": "HNL", "time": "2027-02-10 12:20"}, "airline": "United", "flight_number": "UA 1170"}],
+     "total_duration": 500, "price": 260, "type": "One way"},
+    {"flights": [{"airline": "Delta", "flight_number": "DL 9"}], "type": "One way"},
+    {"flights": [{"departure_airport": {"id": "LAX", "time": "2027-02-10 07:00"}, "arrival_airport": {"id": "SEA", "time": "2027-02-10 09:40"}, "airline": "Alaska", "flight_number": "AS 300"},
+                 {"departure_airport": {"id": "SEA", "time": "2027-02-10 11:00"}, "arrival_airport": {"id": "HNL", "time": "2027-02-10 14:30"}, "airline": "Alaska", "flight_number": "AS 871"}],
+     "total_duration": 630, "price": 179, "type": "One way"}
+  ],
+  "price_insights": {"lowest_price": 179, "price_level": "low", "typical_price_range": [200, 320],
+    "price_history": [[1797465600, 240], [1797552000, 231], [1797638400, 0], [1797724800, 199]]}
+}

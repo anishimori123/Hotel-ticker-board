@@ -1,4 +1,8 @@
-# Hotel ticker
+# Ticker price/points (Hotels + Airline Ticker)
+
+The page has two tabs at the top: **🏨 Hotels** (the hotel board below, working) and **✈ Airline Ticker** (cash flight prices from Google Flights via SerpApi, airlines as columns, cabins as rows, Chase points estimate, Buy ↗ links; see [docs/FLIGHTS-PLAN.md](docs/FLIGHTS-PLAN.md)). Flight code: `flights.js`, checker: `tools/serpapi_flights.py`. Sheet tabs: `flight_master`, `flight_quotes`, `flight_insights`, `flight_price_history` (all append only except routes).
+
+## Hotels tab
 
 A trading-terminal style board for hotel prices. Hotels are grouped by region (US West, Hawaii, Japan) like stock exchanges. Each row shows cash price, points price and cents per point, with green ▼ when the price dropped since the last check and red ▲ when it went up.
 

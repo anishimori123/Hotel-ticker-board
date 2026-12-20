@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hotel ticker</title>
+<title>Ticker price/points</title>
 <meta name="claude:search" content="A dark trading-terminal style board for hotel prices. Hotels are grouped by region like stock exchanges, with cash price, points price and cents per point, and green or red arrows showing whether each price went down or up since the last check. It reads its history from a Google Sheet and has a refresh button, trend lines and a hotel list you can edit. Similar to a stock ticker or market watch screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
@@ -65,6 +65,7 @@ th.l,td.l{text-align:left}
 #board{table-layout:fixed}
 td{overflow:hidden;text-overflow:ellipsis}
 td.k-nm small{color:var(--dim);margin-left:6px;font-size:12px}
+.b-es,td.k-nm .b-es,td.k-nm small.b-es,.brand b.b-es{color:#ff6ec7}.b-hgv,td.k-nm .b-hgv,td.k-nm small.b-hgv,.brand b.b-hgv{color:#4fa3ff} /* v0.9.14: Embassy Suites pink, HGV blue */
 td.k-nm{color:#d8d8d8;font-family:"IBM Plex Sans Condensed",sans-serif}
 td.k-sym{color:var(--amb);font-weight:600}td.k-sym a{color:var(--amb);text-decoration:none;border-bottom:1px dotted #6a4a10}
 th{cursor:grab;user-select:none;overflow:hidden;text-overflow:ellipsis}
@@ -208,10 +209,54 @@ th.c-cash{color:var(--ink)}th.c-pts{color:var(--blue)}
 #bal b{color:var(--amb);font-weight:600}
 @media(max-width:900px){.c-hl{display:none}}
 @media(max-width:720px){.c-nm,.c-tm,.c-tr,.c-pc,.c-pp,.fk{display:none}td,th{padding:5px 4px}table{font-size:12.5px}.wd{display:none}#q{width:100%}}
+/* v0.10.0: top bar with two tabs, Hotels and Airline Ticker */
+#site{flex:none;display:flex;align-items:center;gap:10px;padding:0 10px;background:#000;border-bottom:1px solid var(--amb);min-height:32px}
+#site b.brand{color:var(--amb);font:700 14px/1 "IBM Plex Sans Condensed",sans-serif;letter-spacing:.06em;white-space:nowrap;background:none;padding:0;border:0}
+#site [role=tablist]{display:flex;gap:4px}
+#site [role=tab]{min-height:28px;font-size:13px;font-weight:600;padding:0 12px;background:transparent;border:1px solid #333;color:var(--dim)}
+#site [role=tab][aria-selected=true]{background:var(--amb);border-color:var(--amb);color:#000}
+#site .sub{color:var(--dim);font-size:11px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#flightView{display:none}
+body.fl>.top2,body.fl>main,body.fl>footer{display:none!important}
+body.fl #flightView{display:block;flex:1 1 auto;min-height:0;overflow-y:auto}
+#flightView header h1{font-size:18px}
+#flightView .fv{padding:8px 12px}
+#flightView .soon{border:1px dashed var(--amb);background:var(--hdr);padding:8px 10px;margin:8px 0;font-size:13px}
+#flightView table{width:100%;border-collapse:collapse;font-size:13px}
+#flightView th{color:var(--amb);text-align:left;font-size:12px;padding:6px;border-bottom:1px solid var(--line);background:var(--pan)}
+#flightView td{text-align:left;padding:10px 6px;color:var(--dim);border-bottom:1px solid var(--line)}
+#flightView ol{margin:6px 0 0 18px;padding:0;font-family:"IBM Plex Sans Condensed",sans-serif;font-size:14px}
+#flightView li{margin:4px 0}
+@media(max-width:720px){#site{flex-wrap:wrap;padding:4px 8px}#site .sub{display:none}#flightView .c-hide{display:none}}
+#flightView label.f input[type=date]{width:150px}
+#flightView header select{min-height:32px;font-size:13px;background:#000;color:var(--amb);border-color:#000;max-width:260px}
+#flReqBar{margin:8px 12px 0}#flReqBar .cmd{color:#fff;background:#000;padding:0 6px;border:1px solid #555}#flReqBar button{min-height:26px;font-size:12px;margin-left:6px}
+#flReqs{list-style:none;margin:4px 0 0;padding:0;font-size:12px}#flReqs li{padding:3px 0;border-bottom:1px solid var(--line)}
+#flightView .tlab{color:var(--dim);font-size:11px}
+#flFromAp,#flToAp{max-width:240px}#flRoute{max-width:300px}
+#flBuy .verdict{font:700 18px/1.3 "IBM Plex Sans Condensed",sans-serif;margin:6px 0}
+#flBuy .stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin:4px 0 10px}
+#flBuy .stats b{color:var(--amb);font-weight:600;font-size:11px;display:block}
+#flBuy .bars{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:720px){#flBuy .bars{grid-template-columns:minmax(0,1fr)}}
+#flBuy h3{margin:0 0 4px;font-size:12px;color:var(--amb)}
+#flBuy .row{display:grid;grid-template-columns:86px minmax(0,1fr) 56px;gap:6px;align-items:center;font-size:12px;margin:2px 0}
+#flBuy .track{background:var(--pan2);height:12px}
+#flBuy .fill{background:#3a3a3a;height:12px}
+#flBuy .row.best .fill{background:var(--dn)}
+#flBuy .row.best{color:var(--dn)}
 </style>
 </head>
 <body>
-<div class="top2"><div class="topL">
+<nav id="site" aria-label="Ticker price/points">
+  <b class="brand">TICKER · PRICE / POINTS</b>
+  <div role="tablist" aria-label="Board">
+    <button type="button" role="tab" id="tabHotels" aria-controls="hotelView" aria-selected="true">🏨 Hotels</button>
+    <button type="button" role="tab" id="tabFlights" aria-controls="flightView" aria-selected="false">✈ Airline Ticker</button>
+  </div>
+  <span class="sub" id="siteSub">Hotels: cash, points and ¢/pt</span>
+</nav>
+<div class="top2" id="hotelView"><div class="topL">
 <header>
   <h1>HOTEL TICKER</h1>
   <div class="meta"><span id="clock"></span> · <span id="fresh">Loading prices…</span></div>
@@ -362,6 +407,7 @@ const S={f:store.f||{},sort:store.sort||null,cols:store.cols||null,w:store.w||{}
 let hotels=[], prices=[], reqs=[], mcp=null;
 
 const hotelOf=name=>hotels.find(h=>h.name===name)||{name,region:'Other',area:'',brand:guessBrand(name),code:'',track:'Yes'};
+function brandCls(h){const s=(h.brand||'')+' '+(h.name||'');return /embassy suites/i.test(s)?' class="b-es"':/grand vacations|\bHGV\b/i.test(s)?' class="b-hgv"':''} // v0.9.14
 function guessBrand(n){for(const b of['Autograph','Westin','Ritz','Sheraton','Marriott','Embassy Suites','Curio','Waldorf Astoria','Conrad','Hampton','DoubleTree','Tapestry','HGV','Hilton'])if(n.includes(b))return b==='Curio'?'Curio Collection':b==='HGV'?'Hilton Grand Vacations':b;return 'Other'}
 const isMar=h=>/marriott|bonvoy/i.test(h.program||'');
 function link(h,stay,nights){
@@ -502,7 +548,7 @@ function render(){
   for(const {h,list,other} of sorted){
     const hk=esc(h.name);
     const C={sym:'<input type="checkbox" class="pk" data-pk="'+hk+'"'+(PICK.has(h.name)?' checked':'')+' aria-label="Pick '+hk+' for Refresh">'+'<a href="'+esc(link(h,list?list[0].stay:null,S.nights))+'" target="_blank" rel="noopener" title="Open '+esc(h.name)+' on '+(isMar(h)?'Marriott':'Hilton')+'.com">'+esc(symOf(h))+' ↗</a> <a class="map" href="'+esc(mapUrl(h))+'" target="_blank" rel="noopener" title="Open '+esc(h.name)+' in Google Maps" aria-label="Map">📍</a>',
-      nm:'<span title="'+esc(h.name)+'">'+esc(h.name)+'</span><small>'+esc(h.brand)+'</small>'};
+      nm:'<span title="'+esc(h.name)+'"'+brandCls(h)+'>'+esc(h.name)+'</span><small'+brandCls(h)+'>'+esc(h.brand)+'</small>'};
     const msTag=list&&perH.get(h.name)>1?(idxH.set(h.name,(idxH.get(h.name)||0)+1),' <span class="ms" style="color:var(--cyan);font-size:11px">'+idxH.get(h.name)+'/'+perH.get(h.name)+'</span>'):'';
     const V={sym:symOf(h),nm:h.name+' '+h.brand};
     if(!list){C.last=S.stayF?'<span class="flat nq" title="No saved price for this exact stay. Click the row to ask for a check.">NO '+S.nights+'N QUOTE</span>'+(other&&other.length?' <small class="flat">('+other.map(n=>n+'N').join(', ')+' saved)</small>':''):'<span class="flat" title="No price yet. Click the row or right-click ▸ Refresh">NO QUOTE</span>';items.push({h,cls:'row',key:null,hk,C,V});continue}
@@ -623,7 +669,7 @@ function renderBrands(rows){
   const g=new Map();
   for(const {h,list} of rows){if(!list)continue;const now=list[list.length-1],prev=list.slice(0,-1).reverse().find(p=>cash(p)!=null);if(!g.has(h.brand))g.set(h.brand,{h,c:[],cpp:[],d:[]});const b=g.get(h.brand);if(cash(now)!=null)b.c.push(cash(now));const cp=cppOf(now);if(cp!=null)b.cpp.push(cp);if(prev&&cash(now)!=null)b.d.push((cash(now)-cash(prev))/cash(prev)*100)}
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-  $('brands').innerHTML=[...g].map(([b,v])=>{const d=avg(v.d),cp=avg(v.cpp);return '<div class="brand"><b>'+esc(b.toUpperCase())+'</b><span class="n">$'+fmt(avg(v.c))+'</span> <span class="flat">avg/night</span><br>'+(cp==null?'<span class="flat">no points data</span>':'<span class="cpp '+cppClass(cp,v.h)+'">'+fmt(cp,2)+' ¢/pt</span>')+' '+(d==null?'':'<span class="'+(d<0?'dn':d>0?'up':'flat')+'">'+(d<0?'▼':d>0?'▲':'')+fmt(Math.abs(d),1)+'%</span>')+'</div>'}).join('')||'<p class="flat">No brand data yet.</p>';
+  $('brands').innerHTML=[...g].map(([b,v])=>{const d=avg(v.d),cp=avg(v.cpp);return '<div class="brand"><b'+brandCls({brand:b})+'>'+esc(b.toUpperCase())+'</b><span class="n">$'+fmt(avg(v.c))+'</span> <span class="flat">avg/night</span><br>'+(cp==null?'<span class="flat">no points data</span>':'<span class="cpp '+cppClass(cp,v.h)+'">'+fmt(cp,2)+' ¢/pt</span>')+' '+(d==null?'':'<span class="'+(d<0?'dn':d>0?'up':'flat')+'">'+(d<0?'▼':d>0?'▲':'')+fmt(Math.abs(d),1)+'%</span>')+'</div>'}).join('')||'<p class="flat">No brand data yet.</p>';
 }
 
 function openDetail(k){
@@ -998,5 +1044,64 @@ async function addHotel(e){
 boot();
 }
 </script>
+<section id="flightView" role="tabpanel" aria-labelledby="tabFlights">
+  <header>
+    <h1>AIRLINE TICKER</h1>
+    <div class="meta" id="flMeta">Loading flight prices…</div>
+    <select id="flReqTrips" aria-label="What to check" title="1 search per cabin per trip type"><option value="both">1-way + RT (8 searches)</option><option value="one_way">1-way only (4 searches)</option><option value="round_trip">RT only (4 searches)</option></select>
+    <button type="button" id="flRefresh">↻ Refresh flight prices</button>
+  </header>
+  <div id="flReqBar" class="status" hidden></div>
+  <div class="fv">
+    <div class="soon" id="flSoon">✈ Cash prices from Google Flights for 1 adult: one way (1-way) and round trip (RT, total for both flights). Click <b>Buy ↗</b> to open that search on Google Flights, set the number of travelers there, and buy on the airline's own site yourself. The board never books anything.</div>
+    <div class="bar">
+      <label class="f">Route <select id="flRoute"></select></label>
+      <label class="f">New route: from <select id="flFromAp" aria-label="From airport"></select></label>
+      <label class="f">to <select id="flToAp" aria-label="To airport"></select></label>
+      <button type="button" id="flRouteAdd">+ Add route</button>
+      <button type="button" id="flRouteDel" title="Remove the route shown in the Route box">Remove route</button>
+    </div>
+    <div class="bar">
+      <label class="f">Dates from <input id="flFrom" type="date"></label>
+      <label class="f">to <input id="flTo" type="date"></label>
+      <label class="f">Picked day <input id="flPick" type="date"></label>
+      <label class="f" title="Return day for round-trip prices">Return <input id="flRet" type="date"></label>
+      <label class="f" title="What 1 Chase Ultimate Rewards point is worth to you, in cents. 1.0 = Chase Travel normal rate. 1.25 = old Sapphire Preferred rate for older points. Up to 1.5 or 1.75 with Points Boost on some flights.">Chase ¢/pt <input id="flUr" type="number" min="0.5" max="3" step="0.05" value="1.0"></label>
+    </div>
+    <div class="bar">
+      <label class="f" title="Prices are checked for 1 person and multiplied. On Google Flights, set the same number of travelers before you buy.">Travelers <input id="flPax" type="number" min="1" max="9" step="1" value="1" inputmode="numeric"></label>
+      <label class="f" title="Departure time window. Any time = the cheapest flight at any time of day.">Leave <select id="flTimeFrom" aria-label="Leave from hour"></select></label>
+      <label class="f">to <select id="flTimeTo" aria-label="Leave until hour"></select></label>
+      <label class="f">Stops <select id="flStops"><option value="any">Any</option><option value="0">Direct (nonstop) only</option><option value="1">With layover only</option></select></label>
+      <label class="f" title="Each cell shows both one-way and round-trip prices when saved. This picks which one is big, sorted and boxed green.">Compare <select id="flTrip"><option value="one_way">One way</option><option value="round_trip">Round trip</option></select></label>
+      <label class="f">Order <select id="flSort"><option value="cheap">Cheapest first</option><option value="mine">My order</option></select></label>
+    </div>
+    <div class="bar">
+      <label class="f">Add airline <input id="flAdd" type="text" placeholder="e.g. United" style="width:150px"></label>
+      <button type="button" id="flAddBtn">+ Add column</button>
+      <label class="f" title="Also show airlines that had a price on this day but aren't your columns. Click + on one to keep it."><input id="flAllAir" type="checkbox" checked style="width:auto;min-height:0"> All airlines found</label>
+      <span class="note" style="margin:0">Airlines are columns so you can compare them side by side, cheapest on the left (by the cheapest cabin shown, economy first). The cheapest price in each cabin has a green box. Click × to remove one. Saved in this browser only. Click an airline name to open its website.</span>
+    </div>
+    <div class="scroll"><table aria-label="Flight prices by cabin and airline">
+      <thead><tr id="flHead"></tr></thead>
+      <tbody id="flBody"></tbody>
+    </table></div>
+    <p class="note" id="flDays"></p>
+    <p class="note">Each cell shows the one-way and round-trip cash totals for your travelers (white, with the price each when more than 1) and, under it in blue, about how many Chase Sapphire points the same tickets would cost through Chase Travel (cash ÷ your Chase ¢/pt). Example: $400 at 1.0 ¢/pt ≈ 40,000 pts; at 1.25 ≈ 32,000 pts. Green ▼ cheaper than the last check, red ▲ pricier. "—" = no saved price for that airline and cabin on the picked day (not checked yet, or that airline doesn't sell it).</p>
+    <section class="box" id="flBuyBox">
+      <h2>BEST TIME TO BUY</h2>
+      <div class="bar"><label class="f">Cabin <select id="flBuyCabin"><option value="economy">Economy</option><option value="premium_economy">Premium economy</option><option value="business">Business</option><option value="first">First</option></select></label>
+      <span class="note" style="margin:0">For the route and picked day above. Uses Google's daily price history (about 60 days, saved with each check) plus our own checks.</span></div>
+      <div id="flBuy"></div>
+    </section>
+    <section class="box">
+      <h2>HOW TO GET NEW PRICES</h2>
+      <p class="note"><b>Step 1:</b> pick the route, Picked day, Return day and Travelers, then press <b>↻ Refresh flight prices</b> at the top. It saves a request in the <b>flight_requests</b> tab. <b>Step 2:</b> the board can't start a check by itself, so type <b id="flCmd">run the flight check</b> in your Claude project chat. Each route, day and cabin is 1 SerpApi search (all airlines at once), shared with the hotel checks' free 250 a month. Routes you add here are saved in the <b>flight_master</b> tab of your Hotel tracker sheet; prices are saved in <b>flight_quotes</b>.</p>
+      <h3 style="margin:8px 0 0;font-size:12px;color:var(--amb)">FLIGHT REQUESTS (newest first)</h3>
+      <ul id="flReqs"><li class="note">None yet.</li></ul>
+    </section>
+  </div>
+</section>
+<script src="flights.js"></script>
 </body>
 </html>

@@ -4,6 +4,62 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.15.0 · 2026-12-19 · about 15 min
+- **Leave … to …** boxes: pick a departure time window (by hour, for example 8:00 AM to 9:59 AM). Left on "Any time", the board shows the cheapest flight at any time of day. The table only shows flights leaving inside the window.
+- Refresh saves the window in a new `depart_times` column in `flight_requests` (for example "8,9", or "any"), and the words to type include it ("… leaving 8:00 AM to 9:59 AM").
+- Checker: `--times=8,9` passes SerpApi's `outbound_times`, so Google Flights searches only inside the window (no extra searches). The rows' notes say which window was searched.
+**Why:** Atsu asked to choose a departure time range, and to default to the cheapest when nothing is picked.
+
+## v0.14.0 · 2026-12-19 · about 15 min
+- **↻ Refresh flight prices** button at the top of the Airline Ticker tab, with a box to pick what to check: 1-way + RT (8 searches), 1-way only (4) or RT only (4). It saves a request (route, picked day, return day, travelers, trips) in a new sheet tab **flight_requests**, separate from the hotel `Board requests`.
+- After saving, a bar says NOT STARTED and shows the words to type in the Claude project chat, with a Copy words button. A FLIGHT REQUESTS list shows the newest requests and their status.
+**Why:** Atsu asked which button to press after picking travelers and dates, and asked for a Refresh button like the hotels have.
+
+## v0.13.0 · 2026-12-19 · about 25 min
+- **Fix: "I don't see the price yet."** The first real check (LAX → HNL, Feb 10 2027) saved fine, but the board opened on its default picked day (about 30 days ahead, Jan 18), which had no prices. Now, when the picked day has no prices for the route, the board jumps to the nearest day that has them and says so in the top bar.
+- **All airlines found** (ticked by default): airlines that had a price that day but aren't your columns (for example United, American, Southwest) get their own column, marked +. Click + to keep one.
+- **One way and round trip:** each cell shows "1-way" and "RT" (round trip, total for both flights) when saved, each with its own Buy ↗ link. New **Return** day box (default 7 days after the picked day) and **Compare** box (One way / Round trip) that decides which price is big, sorted, and boxed green.
+- Checker: `tools/serpapi_flights.py` takes an optional return day for round trips. New columns `trip_type` and `return_date` added at the end of `flight_quotes`, `flight_insights` and `flight_price_history` (old rows count as one way). Best time to buy uses one-way prices.
+- Cost: a round trip is also 1 search per cabin, so one way + round trip for 1 route and day = 8 searches (4 cabins × 2).
+**Why:** Atsu couldn't see prices on the board and asked for one-way and round-trip prices.
+
+## v0.12.0 · 2026-12-19 · about 40 min
+- **Route drop-downs** show the airport code, city and country (for example "LAX · Los Angeles, USA", "HNL · Honolulu, Oahu, USA (Hawaii)", "NRT · Tokyo Narita, Japan"), grouped by region. The Route box shows "LAX (USA) → NRT (Japan)".
+- **Stops:** Any, Direct (nonstop) only, or With layover only. The checker now saves each airline's cheapest nonstop and cheapest layover flight, so this needs no extra searches.
+- **Cheapest first:** airline columns are ordered cheapest on the left (Order: Cheapest first / My order). The cheapest price in each cabin has a green box.
+- **Travelers (1–9):** prices show the total for everyone, with the price each. Checks are for 1 person; set the same number on Google Flights before buying.
+- **BEST TIME TO BUY** panel: a verdict (good time / normal / pricey), now vs lowest seen vs usual price, Google's low/typical/high, and bars for the average price by day of the week you buy and by how far ahead you buy. It needs at least 14 days of prices; each check brings about 60 days of Google's history for free.
+- Two new append-only sheet tabs: `flight_insights` (Google's price level and typical range per check) and `flight_price_history` (Google's daily price history). The checker prints rows for all three flight tabs.
+**Why:** Atsu asked for airport code and country in a drop-down, direct or layover, cheapest first, the number of people, and a ticker-plant style analysis of the best day to buy from stored history.
+
+## v0.11.0 · 2026-12-19 · about 45 min
+- **Airline Ticker now reads real saved prices** from two new tabs in the Hotel tracker sheet: `flight_master` (routes) and `flight_quotes` (prices, append only). Each cell shows cash $, green ▼ / red ▲ against the last check, about how many Chase points, nonstop or stops, the departure time, and a **Buy ↗** link.
+- **Buy ↗** opens the same search on Google Flights. Pick the flight there and use the airline's own booking button. The board never books.
+- Airline names in the header link to each airline's website.
+- **+ Add route** on the private board also saves the route to `flight_master`. Remove route hides it on this board only (set track to No in the sheet to stop checks).
+- "Days with saved prices in this range" buttons jump the picked day to a day that already has prices. Dates, route and Chase ¢/pt are remembered in this browser.
+- New `tools/serpapi_flights.py` (Google Flights through SerpApi, one row per airline, cheapest first, keeps 80 searches for hotels) and `tests/test_serpapi_flights.py`.
+- The flight tab code moved to its own file, `flights.js`.
+- Not done: the first real search, because the SerpApi key is not in this project's cloud environment yet.
+**Why:** Atsu OK'd the plan and asked for a link to buy the ticket on the site.
+
+## v0.10.1 · 2026-12-19 · about 10 min
+- Airline Ticker preview: the **Route box** is now a list you control. Type From and To airport codes (for example SFO and NRT) and press **+ Add route**, or press **Remove route**. Saved in this browser only for now.
+- New **Chase ¢/pt** box (default 1.0). Once prices exist, each cell shows cash $ and about how many Chase Sapphire Preferred points the same ticket costs through Chase Travel (cash ÷ ¢/pt).
+- `docs/FLIGHTS-PLAN.md` updated with Atsu's answers and the current Chase point values.
+**Why:** Atsu asked to choose routes in a box, said cash only for now, and wants to see the cost in Chase Sapphire Preferred points.
+
+## v0.10.0 · 2026-12-19 · about 35 min
+- The page is now **Ticker price/points** with two tabs at the top: **🏨 Hotels** and **✈ Airline Ticker**. The Hotels tab is the same board as before (v0.9.14 brand colors kept). The board remembers the last tab you used, and a link ending in `#flights` opens the Airline tab.
+- The Airline Ticker tab is a **plan preview** with no prices yet: a route box, a date range with one picked day, and a table with cabins as rows (Economy, Premium economy, Business, First) and airlines as columns (Delta, Alaska, Hawaiian, JAL, ANA, ZIPAIR). "+ Add column" adds another airline and × removes one (saved in this browser only). Screenshot: `v0.10.0-airline-tab.png`.
+- New `docs/FLIGHTS-PLAN.md`: the airline plan (SerpApi Google Flights for cash, search budget, sheet tabs, honest notes). Nothing is checked or saved for flights until Atsu OKs it.
+**Why:** Atsu asked to keep the hotel ticker as one tab and add an Airline Ticker tab, with airline columns to compare, a date range with one picked day, and economy plus higher cabins.
+
+## v0.9.14 · 2026-12-19 · about 10 min
+- Embassy Suites hotels are now **pink** and Hilton Grand Vacations (HGV) hotels are **blue**: the hotel name and its grey brand label in the table, and the brand name in the BRANDS box. Other hotels keep their normal colors. Screenshot: `v0.9.14-brand-colors.png`.
+- Note: v0.9.13 (progress bar in the REFRESH QUEUE) is on the private board only and is not copied into this repo yet. This repo change adds only the brand colors on top of v0.9.12.
+**Why:** Atsu asked to spot Embassy Suites and HGV hotels quickly on the board.
+
 ## v0.9.12 · 2026-12-18 · about 15 min
 - The board says plainly when a request is saved but not running. A red NOT STARTED bar tells you to type "run the hotel refresh" in your Claude project chat, and has a Copy words button. When a check is really running, the bar changes to PRICE CHECK.
 - The queue no longer shows "done about" times for requests that haven't started. It shows "saved, NOT STARTED · about N min once started".
