@@ -52,7 +52,7 @@ def to_quote(answer, hotel_id, check_in, nights, run_id, observed_at=None):
     if answer.get("error"):
         status, notes = "error", f"Google Hotels: {answer['error']}"
     elif not priced:
-        status, notes = "sold_out", "Google Hotels shows no prices for this stay"
+        status, notes = "sold_out", "Google Hotels shows no prices for this stay (sold out, or a minimum stay)"
     else:
         status = "ok_cash_only"
         notes = f"Lowest on Google: ${cheapest[0]:,} at {cheapest[1]}"
