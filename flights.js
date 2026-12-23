@@ -1,4 +1,4 @@
-/* Airline Ticker tab and the Hotels | Airline Ticker switch (v0.15.0). */
+/* Airline Ticker tab and the Hotels | Airline Ticker switch (v0.16.0). */
 (function(){
   var tabs={hotels:document.getElementById('tabHotels'),flights:document.getElementById('tabFlights')};
   var subs={hotels:'Hotels: cash, points and ¢/pt',flights:'Flights: cash and Chase points'};
@@ -75,7 +75,12 @@
     var r=x+'-'+y;hiddenR=hiddenR.filter(function(h){return h!==r});lsSet('flHiddenRoutes',hiddenR);
     var inMaster=master.some(function(m){return String(m[0]).toUpperCase()===r});
     if(routes.indexOf(r)<0){routes.push(r);lsSet('flRoutes',routes)}
-    if(mcp&&!inMaster){
+    if(apiOn&&!inMaster){
+      if(!pass()){setMeta('Route saved in this browser. Type your board passcode under FLIGHT HELPER to save it for every device.')}
+      else api('/api/routes',{route:r}).then(function(){master.push([r,x,y,'','Yes']);setMeta('Route '+routeLabel(r)+' saved.')})
+        .catch(function(e){setMeta('Could not save the route to the helper ('+e.message+'). It is saved in this browser.')});
+    }
+    else if(mcp&&!inMaster){
       mcp.callTool(GS,'append_values',{spreadsheetId:SHEET,range:'flight_master!A1',values:[[r,x,y,'economy,premium_economy,business,first','Yes',today(),'Added from the board']]})
         .then(function(){master.push([r,x,y,'','Yes']);setMeta('Route '+routeLabel(r)+' saved to your sheet.')})
         .catch(function(){setMeta('Could not save the route to the sheet. It is saved in this browser.')});
@@ -301,6 +306,7 @@
     if(!route||!day){reqBar('Pick a route and a day first.');return}
     if(day<today()){reqBar('The picked day is in the past. Pick a future day.');return}
     var n=trips==='both'?8:4,cmd=cmdFor(route,day,ret,trips);
+    if(apiOn){runCheck(route,day,ret,trips,pax,n);return}
     if(!mcp){reqBar('This view-only board cannot save requests. To check prices, type in your Claude project chat:',cmd);return}
     var btn=$f('flRefresh');btn.disabled=true;
     mcp.callTool(GS,'append_values',{spreadsheetId:SHEET,range:'flight_requests!A1',values:[[nowStamp(),route,day,trips==='one_way'?'':ret,trips,'economy,premium_economy,business,first',pax,n,'pending','','Saved from the board',timeWin()?timeWin().join(','):'any']]})
@@ -324,8 +330,100 @@
     });
   }
   function vals(r){var p=r&&r.payload;return (p&&(p.values||(p.content&&p.content.values)))||[]}
-  drawR();draw();
-  if(self.claude){self.claude.use('mcp').then(function(m){
+  function onQuotes(list){
+    quotes=list.map(toObj);
+    if(!jumped){jumped=true;var r0=rs.value,d0=p.value;
+      var have=quotes.filter(function(q){return q.route_id.toUpperCase()===r0&&q.status==='ok'}).map(function(q){return q.depart_date});
+      if(have.length&&have.indexOf(d0)<0){have.sort();var near=have.filter(function(d){return d>=today()})[0]||have[have.length-1];
+        if(near<f.value)f.value=near;if(near>t.value)t.value=near;p.value=near;clamp();clampRet();
+        setTimeout(function(){setMeta('Jumped the picked day to '+fmtDay(near)+', the nearest day with saved prices for '+routeLabel(r0)+'.')},50);
+        if(apiOn)setTimeout(loadApi,100)}}
+    var last=quotes.reduce(function(m,q){return q.observed_at>m?q.observed_at:m},'');
+    setMeta(quotes.length?quotes.length+' flight prices saved for this route · last check '+(last?new Date(last).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Pacific':'?'):'No flight prices saved for this route yet');
+    draw();
+  }
+  // ---- Flight helper (Cloudflare Worker): works without Claude (v0.16.0) ----
+  // The helper keeps the SerpApi key secret and runs the searches. This page only knows its address
+  // and, on your own devices, the board passcode you typed (saved in this browser only).
+  var DEFAULT_API='';
+  var apiOn=false,apiTimer=null,checking=false;
+  var apiIn=$f('flApi'),passIn=$f('flPass');
+  function apiBase(){return String(ls('flApiV','')||DEFAULT_API).replace(/\/+$/,'')}
+  function pass(){return ls('flPassV','')}
+  if(apiIn)apiIn.value=apiBase();
+  function passHint(){if(passIn){passIn.value='';passIn.placeholder=pass()?'saved in this browser':'your board passcode'}}
+  passHint();
+  function api(path,body){
+    var o={method:body?'POST':'GET',headers:{}};
+    if(body){o.headers['Content-Type']='application/json';o.headers['X-Board-Passcode']=pass();o.body=JSON.stringify(body)}
+    return fetch(apiBase()+path,o).then(function(r){return r.json().catch(function(){return {ok:false,error:'HTTP '+r.status}}).then(function(j){
+      if(!r.ok&&!j.request){var e=new Error(j.error||('HTTP '+r.status));e.data=j;throw e}return j})});
+  }
+  function helperNote(t,bad){var n=$f('flApiNote');if(n){n.textContent=t;n.style.color=bad?'#ff7a82':'var(--dim)'}}
+  function loadApi(){
+    if(!apiBase())return Promise.reject(new Error('no helper address'));
+    return api('/api/data?route='+encodeURIComponent(rs.value||'')+'&day='+encodeURIComponent(p.value||'')).then(function(d){
+      apiOn=true;
+      master=d.master||[];drawR();
+      reqs=d.requests||[];drawReqs();
+      insights=(d.insights||[]).map(function(r){return r.map(String)});
+      hist=(d.history||[]).map(function(r){r=r.map(String);r[1]=r[1].toUpperCase();return r});
+      onQuotes(d.quotes||[]);
+      var u=d.usage||{};
+      helperNote('Helper connected ('+(d.version||'?')+'). Flight searches today: '+(u.usedToday||0)+' of '+(u.dailyCap||'?')+' (Pacific day). '+(u.keepForHotels||80)+' SerpApi searches a month are always kept for hotels.'+(d.pausedUntil>Date.now()?' PAUSED until '+new Date(d.pausedUntil).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Pacific after SerpApi refused a search.':''));
+      $f('flHow').hidden=true;$f('flHowApi').hidden=false;
+      return d;
+    });
+  }
+  function pollApi(){clearTimeout(apiTimer);apiTimer=setTimeout(function(){if(!document.hidden&&!checking)loadApi().catch(function(){});pollApi()},120000)}
+  [rs,p,rt].forEach(function(n){n.addEventListener('change',function(){if(apiOn)loadApi().catch(function(){})})});
+  function progressBar(text,done,total,bad){
+    var b=$f('flReqBar');b.textContent='';b.hidden=false;b.className='status'+(bad?' err':'');
+    b.appendChild(document.createTextNode(text));
+    if(total){var tr=el('div','','track');tr.style.cssText='height:6px;background:#222;margin-top:4px';var fl=el('div');fl.style.cssText='height:6px;background:var(--dn);width:'+Math.round(done/total*100)+'%';tr.appendChild(fl);b.appendChild(tr)}
+  }
+  function runCheck(route,day,ret,trips,pax,n){
+    if(!pass()){progressBar('Type your board passcode under FLIGHT HELPER (bottom of this tab) and press Save first. Anyone can look at prices, but only you can start a check.',0,0,true);$f('flPass').focus();return}
+    if(checking)return;
+    var btn=$f('flRefresh');btn.disabled=true;checking=true;
+    progressBar('Starting the check ('+n+' searches)…',0,n);
+    var w=timeWin();
+    api('/api/requests',{route:route,day:day,ret:ret,trips:trips,pax:pax,times:w?w.join(','):'any'}).then(function(j){
+      if(j.reused){progressBar(j.message,1,1);return loadApi()}
+      var id=j.request.id;
+      function next(){
+        return api('/api/requests/'+id+'/step',{}).then(function(s){
+          var q=s.request||{};
+          if(q.status==='error'||!s.ok){progressBar('Stopped: '+(q.progress||s.error||'error'),q.done_steps||0,q.searches||n,true);return loadApi()}
+          progressBar(q.status==='done'?'✓ '+q.progress+'.':'Checking… '+q.progress,q.done_steps,q.searches);
+          return loadApi().catch(function(){}).then(function(){if(q.status!=='done')return next()});
+        });
+      }
+      return next();
+    }).catch(function(e){progressBar('Not started: '+e.message,0,0,true)})
+      .then(function(){btn.disabled=false;checking=false});
+  }
+  var saveBtn=$f('flApiSave');
+  if(saveBtn)saveBtn.addEventListener('click',function(){
+    var a=String(apiIn.value||'').trim().replace(/\/+$/,'');
+    if(a&&!/^(https:\/\/[a-z0-9.-]+|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)(\/[^\s]*)?$/i.test(a)){helperNote('The address must start with https:// (for example https://ticker-flights.yourname.workers.dev).',true);return}
+    lsSet('flApiV',a);
+    var pw=String(passIn.value||'');
+    if(pw)lsSet('flPassV',pw);
+    passHint();
+    if(!a){apiOn=false;helperNote('Helper address cleared.');return}
+    helperNote('Checking the helper…');
+    loadApi().then(function(){
+      if(!pass())return;
+      return api('/api/login',{}).then(function(){helperNote('Passcode OK. ↻ Refresh flight prices now starts checks right away.')})
+        .catch(function(e){helperNote('Helper connected, but the passcode was refused: '+e.message,true)});
+    }).catch(function(e){helperNote('Could not reach the helper: '+e.message,true)});
+  });
+  var forgetBtn=$f('flPassForget');
+  if(forgetBtn)forgetBtn.addEventListener('click',function(){lsSet('flPassV','');passHint();helperNote('Passcode removed from this browser.')});
+  function startSheet(){
+    if(!self.claude){setMeta('View only · flight prices are on the private board');return}
+    self.claude.use('mcp').then(function(m){
     if(!m){setMeta('View only · flight prices are on the private board');return}
     mcp=m;setMeta('Loading flight prices…');
     m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_master!A2:G'},function(ev){if(ev.type==='error')return;master=vals(ev.result);drawR();draw()},{refetchInterval:120000});
@@ -334,15 +432,11 @@
     m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_price_history!A2:I'},function(ev){if(ev.type==='error')return;hist=vals(ev.result).map(function(r){r=r.map(String);r[1]=r[1].toUpperCase();return r});drawBuy()},{refetchInterval:120000});
     m.watchTool(GS,'get_values',{spreadsheetId:SHEET,range:'flight_quotes!A2:V'},function(ev){
       if(ev.type==='error'){setMeta('Could not read flight prices from your sheet');return}
-      quotes=vals(ev.result).map(toObj);
-      if(!jumped){jumped=true;var r0=rs.value,d0=p.value;
-        var have=quotes.filter(function(q){return q.route_id.toUpperCase()===r0&&q.status==='ok'}).map(function(q){return q.depart_date});
-        if(have.length&&have.indexOf(d0)<0){have.sort();var near=have.filter(function(d){return d>=today()})[0]||have[have.length-1];
-          if(near<f.value)f.value=near;if(near>t.value)t.value=near;p.value=near;clamp();clampRet();
-          setTimeout(function(){setMeta('Jumped the picked day to '+fmtDay(near)+', the nearest day with saved prices for '+routeLabel(r0)+'.')},50)}}
-      var last=quotes.reduce(function(m,q){return q.observed_at>m?q.observed_at:m},'');
-      setMeta(quotes.length?quotes.length+' flight prices saved · last check '+(last?new Date(last).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Pacific':'?'):'No flight prices saved yet');
-      draw()},{refetchInterval:60000});
-  }).catch(function(){setMeta('View only · flight prices are on the private board')})}
-  else setMeta('View only · flight prices are on the private board');
+      onQuotes(vals(ev.result))},{refetchInterval:60000});
+    }).catch(function(){setMeta('View only · flight prices are on the private board')});
+  }
+  drawR();draw();
+  // Helper first. If it isn't set up (or this page can't reach it), use the sheet like before.
+  if(apiBase()){setMeta('Loading flight prices…');loadApi().then(pollApi).catch(function(e){helperNote('Could not reach the helper ('+e.message+'). Showing prices from the sheet instead, if this board can read it.',true);startSheet()})}
+  else startSheet();
 })();

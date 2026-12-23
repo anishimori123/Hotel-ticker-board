@@ -4,6 +4,17 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.16.0 · 2026-12-22 · about 1 h 30 min
+- **Airline tab works without Claude.** New flight helper (`worker/`): a small free Cloudflare Worker that keeps the SerpApi key secret, runs one Google Flights search per call (same rules as `tools/serpapi_flights.py`, including round trip and the Leave … to … times), and saves prices in a free Cloudflare D1 database with the same columns as the sheet tabs (append only).
+- **↻ Refresh flight prices** starts the check right away when the helper is set up: a green bar shows "3 of 8 searches done" and prices fill in as they arrive. No words to type in chat. Without the helper, the board works like v0.15.0.
+- **4 locks** protect the 250 free searches shared with hotels: board passcode (saved only in your browser), never below 80 searches left for hotels (asked from SerpApi before each check, free), at most 16 flight searches a Pacific day, and the same check within 60 minutes shows saved prices instead of searching. First refusal from SerpApi stops all flight searches until 9 AM Pacific the next day.
+- New **FLIGHT HELPER** box at the bottom of the Airline tab: helper address, board passcode, Save, Forget passcode, and today's search count.
+- The helper's timer finishes a check left half done (every 10 minutes, one search at a time). A weekly flight check is built but **off** (`WEEKLY_CHECK` in `worker/wrangler.toml`).
+- `.github/workflows/flight-helper.yml` sends the helper to Cloudflare on merge (makes the database, copies the old sheet rows from `worker/seed.sql`, saves the secrets). Tests: `worker/test/core.test.js` (`cd worker && npm test`).
+- Old sheet rows copied: 3 routes, 45 prices, 9 insights. Google's daily price history comes back with the next check. Sheet tabs stay frozen, never deleted.
+- Setup steps for Atsu: [docs/STANDALONE-FLIGHTS.md](docs/STANDALONE-FLIGHTS.md).
+**Why:** Atsu wants the Airline tab to work as a standalone app: press Refresh and get new prices without Claude. Hotels stay with Claude for points prices.
+
 ## v0.15.0 · 2026-12-19 · about 15 min
 - **Leave … to …** boxes: pick a departure time window (by hour, for example 8:00 AM to 9:59 AM). Left on "Any time", the board shows the cheapest flight at any time of day. The table only shows flights leaving inside the window.
 - Refresh saves the window in a new `depart_times` column in `flight_requests` (for example "8,9", or "any"), and the words to type include it ("… leaving 8:00 AM to 9:59 AM").

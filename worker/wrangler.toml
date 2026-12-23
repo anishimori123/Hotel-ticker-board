@@ -1,0 +1,21 @@
+# Flight helper for the Airline Ticker tab. Deployed by .github/workflows/flight-helper.yml.
+name = "ticker-flights"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Every 10 minutes: finish a check that was left half done. Tuesdays 7:47 PM Pacific (Wed 03:47 UTC, after the hotel check starts): weekly check, only if WEEKLY_CHECK = "on".
+[triggers]
+crons = ["*/10 * * * *", "47 3 * * WED"]
+
+[vars]
+DAILY_CAP = "16"        # most flight searches per Pacific day
+KEEP_FOR_HOTELS = "80"  # never go below this many SerpApi searches left this month
+REUSE_MINUTES = "60"    # the same check within this many minutes shows saved prices instead
+WEEKLY_CHECK = "off"    # "on" = re-check each route's newest finished check every Tuesday
+
+# The deploy workflow fills in database_id (it creates the database the first time).
+[[d1_databases]]
+binding = "DB"
+database_name = "ticker-flights"
+database_id = "REPLACED_BY_DEPLOY"

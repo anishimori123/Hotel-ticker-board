@@ -68,5 +68,8 @@ Read only, never book, never sign in, slow, stop on the first refusal, count sea
 ## Buy link
 Each price has **Buy ↗**: the Google Flights page for that same search (`search_metadata.google_flights_url`, free with the search). On Google Flights, pick the flight, then the airline's own "Book with ..." button takes you to the airline's site. A direct link to each airline's booking page would need 1 more search per airline (SerpApi `booking_token`), so it is left out to save searches. Airline names in the table header link to each airline's home page.
 
+## Without Claude (v0.16.0)
+The Airline tab can now run without Claude through a free Cloudflare Worker (the flight helper). Prices then live in a Cloudflare D1 database instead of the sheet. See [STANDALONE-FLIGHTS.md](STANDALONE-FLIGHTS.md).
+
 ## Still needed
 1. Put the SerpApi key in this project's cloud environment (variable name `SERPAPI_KEY`), then do 1 test search (economy, 1 route) to confirm ZIPAIR and Hawaiian show up.
