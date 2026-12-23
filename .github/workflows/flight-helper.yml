@@ -1,0 +1,71 @@
+# Sends the flight helper (worker/) to Cloudflare. Runs when worker/ changes on main, or by hand:
+# GitHub > Actions > "Flight helper: deploy" > Run workflow.
+# Needs 4 repository secrets (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, SERPAPI_KEY, BOARD_PASSCODE
+# None of them is ever printed. Cost: free (GitHub Actions on a public repo, Cloudflare Workers Free).
+name: "Flight helper: deploy"
+on:
+  push:
+    branches: [main, claude/project-thread-7db5dm]  # claude/project-thread-7db5dm is this repo's default branch
+    paths: ["worker/**", ".github/workflows/flight-helper.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: flight-helper
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the 4 secrets are there
+        run: |
+          missing=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          [ "${{ secrets.SERPAPI_KEY != '' }}" = "true" ] || missing="$missing SERPAPI_KEY"
+          [ "${{ secrets.BOARD_PASSCODE != '' }}" = "true" ] || missing="$missing BOARD_PASSCODE"
+          if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing"; exit 1; fi
+      - name: Install wrangler and run tests
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+      - name: Make the database (first time only) and put its id in wrangler.toml
+        run: |
+          id=$(npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=JSON.parse(s);const d=l.find(x=>x.name==="ticker-flights");process.stdout.write(d?d.uuid:"")})')
+          if [ -z "$id" ]; then
+            npx wrangler d1 create ticker-flights > /dev/null
+            id=$(npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=JSON.parse(s);process.stdout.write(l.find(x=>x.name==="ticker-flights").uuid)})')
+          fi
+          sed -i "s/REPLACED_BY_DEPLOY/$id/" wrangler.toml
+          echo "Database ready."
+      - name: Create tables (only missing ones) and copy the old sheet rows (only missing ones)
+        run: |
+          npx wrangler d1 execute ticker-flights --remote --file schema.sql --yes > /dev/null
+          npx wrangler d1 execute ticker-flights --remote --file seed.sql --yes > /dev/null
+          echo "Tables ready."
+      - name: Send the helper to Cloudflare
+        run: npx wrangler deploy | grep -E "workers.dev|Uploaded|Deployed|schedule" || true
+      - name: Put the SerpApi key and the board passcode in the helper (kept secret)
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          BOARD_PASSCODE: ${{ secrets.BOARD_PASSCODE }}
+        run: |
+          printf '%s' "$SERPAPI_KEY" | npx wrangler secret put SERPAPI_KEY > /dev/null
+          printf '%s' "$BOARD_PASSCODE" | npx wrangler secret put BOARD_PASSCODE > /dev/null
+          echo "Secrets saved."
+      - name: Say where the helper lives
+        run: |
+          echo "### Flight helper is live" >> "$GITHUB_STEP_SUMMARY"
+          echo "Its address (ending in workers.dev) is in the step 'Send the helper to Cloudflare' above." >> "$GITHUB_STEP_SUMMARY"

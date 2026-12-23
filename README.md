@@ -1,4 +1,10 @@
-# Hotel ticker
+# Ticker price/points (Hotels + Airline Ticker)
+
+The page has two tabs at the top: **🏨 Hotels** (the hotel board below, working) and **✈ Airline Ticker** (cash flight prices from Google Flights via SerpApi, airlines as columns, cabins as rows, Chase points estimate, Buy ↗ links; see [docs/FLIGHTS-PLAN.md](docs/FLIGHTS-PLAN.md)). Flight code: `flights.js`, checker: `tools/serpapi_flights.py`. Sheet tabs: `flight_master`, `flight_quotes`, `flight_insights`, `flight_price_history` (all append only except routes).
+
+**Airline tab without Claude (v0.16.0):** a free Cloudflare Worker, the *flight helper* (`worker/`), keeps the SerpApi key secret, runs the searches when you press ↻ Refresh flight prices, and saves prices in a free Cloudflare D1 database. 4 locks protect the 250 free SerpApi searches: a board passcode, 80 always kept for hotels, at most 16 flight searches a day, and no repeat of a check from the last hour. Setup and details: [docs/STANDALONE-FLIGHTS.md](docs/STANDALONE-FLIGHTS.md). Hotels still use Claude. Tests: `python -m unittest discover -s tests` and `cd worker && npm install && npm test`.
+
+## Hotels tab
 
 A trading-terminal style board for hotel prices. Hotels are grouped by region (US West, Hawaii, Japan) like stock exchanges. Each row shows cash price, points price and cents per point, with green ▼ when the price dropped since the last check and red ▲ when it went up.
 
