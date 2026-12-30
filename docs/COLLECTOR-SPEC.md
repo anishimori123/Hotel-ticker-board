@@ -35,7 +35,7 @@ Append to the `quotes` tab of the Hotel tracker sheet. Columns A to X, in this o
 | J | room_name | Exactly as the site shows it |
 | K | room_sqft | Plain number if shown (square meters × 10.764, rounded). Blank if not shown |
 | L | is_cheapest | `Yes` on the room with the lowest points (or lowest cash if no points), else blank |
-| M | is_preferred | `Yes` on Atsu's room, else blank. Rule: `hotel_master` column H if filled (words in the room name); otherwise the cheapest `suite`; if none, the room with the most square feet; if no sizes, first match of junior/studio suite, then deluxe/premium/larger, then two beds, then the cheapest room. Views, high floors and club access do not count as bigger. Ties go to the cheaper room |
+| M | is_preferred | `Yes` on Atsu's room, else blank. Rule: `hotel_master` column H if filled (words in the room name); otherwise the cheapest `suite`; if none, the room with the most square feet; if no sizes, first match of junior/studio suite, then deluxe/premium/larger, then two beds, then the cheapest room. Views, high floors and club access do not count as bigger. Skip accessible rooms (names with Mobility, Hearing or Accessible) unless no other room fits; they are still saved, just not marked. Ties go to the cheaper room |
 | N | status | `ok`, `ok_cash_only`, `ok_points_only`, `sold_out`, `blocked`, `error`, `not_checked` |
 | O | points_per_night | Plain number. Hilton shows "for first night"; Marriott shows per stay, so divide by nights |
 | P | cash_flex_per_night | Plain number, before tax. Blank on Marriott unless shown without a click |

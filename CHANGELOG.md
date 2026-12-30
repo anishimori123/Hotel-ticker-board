@@ -4,6 +4,10 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.9.9 · 2026-12-30 · about 5 min
+- Preferred-room rule: accessible rooms (Mobility, Hearing, Accessible in the name) are no longer picked as Atsu's room unless nothing else fits.
+**Why:** the Dec 29 points check marked an accessible room as the "bigger room" at Hampton Inn Oxnard. Those rooms are for guests who need them.
+
 ## v0.9.8 · 2026-12-29 · about 25 min
 - SerpApi cash backup: when Google answers with a list of hotels instead of one, pick the hotel whose name matches, instead of wrongly saving "sold out". If no hotel matches, save `not_checked` with "fix the search name". Better search names for 6 hotels. 2 new tests (14 in total).
 - Python cache files are no longer saved in the repo.
