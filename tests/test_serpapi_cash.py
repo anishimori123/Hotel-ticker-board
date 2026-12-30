@@ -31,5 +31,21 @@ class SerpApiCashTest(unittest.TestCase):
         self.assertEqual(q["check_out"], "2027-01-18")
 
 
+class ListAnswerTest(unittest.TestCase):
+    LIST = {"properties": [
+        {"name": "West Japan Kyoto Kiyomizu", "rate_per_night": {"extracted_before_taxes_fees": 71}},
+        {"name": "Hilton Tokyo", "rate_per_night": {"extracted_before_taxes_fees": 308}},
+    ]}
+
+    def test_picks_matching_hotel_from_list(self):
+        q = s.to_quote(self.LIST, "HH-TYOHITW", "2027-01-23", 1, "J-1", wanted_name="Hilton Tokyo")
+        self.assertEqual((q["status"], q["cash_low_per_night"]), ("ok_cash_only", 308))
+        self.assertIn("list", q["notes"])
+
+    def test_no_match_is_not_checked_not_sold_out(self):
+        q = s.to_quote(self.LIST, "HH-PHXBMWA", "2027-01-23", 1, "J-1", wanted_name="Arizona Biltmore Phoenix")
+        self.assertEqual((q["status"], q["cash_low_per_night"]), ("not_checked", None))
+
+
 if __name__ == "__main__":
     unittest.main()

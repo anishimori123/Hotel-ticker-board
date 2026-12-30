@@ -4,6 +4,11 @@ Each entry: version, date (Pacific time), time spent, what changed, why.
 
 Note: this file was found empty on Dec 17 2026 at about 2:33 PM Pacific (a save to the shared folder had failed). Entries v0.1.0 to v0.7.3 were rebuilt from the work log, so their times are estimates.
 
+## v0.9.8 · 2026-12-29 · about 25 min
+- SerpApi cash backup: when Google answers with a list of hotels instead of one, pick the hotel whose name matches, instead of wrongly saving "sold out". If no hotel matches, save `not_checked` with "fix the search name". Better search names for 6 hotels. 2 new tests (14 in total).
+- Python cache files are no longer saved in the repo.
+**Why:** the Dec 22 weekly check saved Hilton Tokyo, Kyoto, Arizona Biltmore and Vespera as "no prices", but Google had prices under a list answer. Those 4 rows from Dec 22 are not changed (history is never edited); they are known to be wrong.
+
 ## v0.9.12 · 2026-12-18 · about 15 min
 - The board says plainly when a request is saved but not running. A red NOT STARTED bar tells you to type "run the hotel refresh" in your Claude project chat, and has a Copy words button. When a check is really running, the bar changes to PRICE CHECK.
 - The queue no longer shows "done about" times for requests that haven't started. It shows "saved, NOT STARTED · about N min once started".
